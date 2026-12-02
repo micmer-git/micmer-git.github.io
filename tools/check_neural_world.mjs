@@ -2,15 +2,30 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {Vector3,PerspectiveCamera,StereoCamera} from '../neural/vendor/three.module.min.js';
+import {Vector3,PerspectiveCamera,StereoCamera,Scene} from '../neural/vendor/three.module.min.js';
+import {createPlaces} from '../neural/world-places.mjs';
 import {deviceQuaternion,headingOffset,centreOrientation} from '../neural/world-math.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const html=readFileSync(resolve(root,'neural/index.html'),'utf8');
 for(const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
   const p=match[1];if(/^(https?:|mailto:|\/)/.test(p))continue;
-  assert.ok(existsSync(resolve(root,'neural',p.split('#')[0])),`Missing ${p}`);
+  assert.ok(existsSync(resolve(root,'neural',p.split(/[?#]/)[0])),`Missing ${p}`);
 }
-for(const id of ['simulation','papers','award','agents','automation','field'])assert.ok(html.includes(`id="${id}"`),`Missing chapter ${id}`);
+// Every portal has a real portfolio source, a landing pose and a matching fallback panorama.
+const places=createPlaces(new Scene());
+const groups={square:['lake','papers','award'],lecture:['field','agents'],workshop:['simulation','automation']};
+const landings=new Set();
+for(const [panorama,ids] of Object.entries(groups)){
+  assert.ok(existsSync(resolve(root,'neural/assets',`world-${panorama}.webp`)),`Missing panorama ${panorama}`);
+  const place=places.get(ids[0]);
+  assert.ok(place.name && Number.isFinite(place.yaw) && place.position.length()>10 && place.via.y>0);
+  for(const id of ids){
+    assert.ok(html.includes(`id="${id}"`),`Missing chapter ${id}`);
+    assert.equal(places.get(id),place,`Portal ${id} lands at the wrong destination`);
+  }
+  landings.add(place);
+}
+assert.equal(landings.size,3);
 // Recentring must remove compass heading without removing pitch or rolling the head.
 for(const alpha of [0,45,90,180,270,359])for(const beta of [65,90,115]){
   const q=deviceQuaternion({alpha,beta,gamma:0},0),before=new Vector3(0,0,-1).applyQuaternion(q);
@@ -26,4 +41,4 @@ for(const eye of [stereo.cameraL,stereo.cameraR])eye.matrixWorldInverse.copy(eye
 assert.ok(Math.abs(stereo.cameraL.matrixWorld.elements[12]-stereo.cameraR.matrixWorld.elements[12])>.06);
 const disparity=z=>{const p=new Vector3(0,2.7,z);return Math.abs(p.clone().project(stereo.cameraL).x-p.clone().project(stereo.cameraR).x);};
 assert.ok(disparity(-2)>disparity(-7),'Stereo lacks depth disparity');
-console.log('PASS: portfolio asset references, six chapter sources, 18 recenter/pitch cases, screen rotation, stereo baseline and depth.');
+console.log('PASS: portfolio assets, seven chapters, three landing poses and panoramas, 18 recenter/pitch cases, screen rotation, stereo baseline and depth.');
