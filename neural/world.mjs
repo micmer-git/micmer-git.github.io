@@ -1,11 +1,16 @@
 import * as T from './vendor/three.module.min.js';
-import {worldShell} from './world-shell.mjs';
-import {createPlaces} from './world-places.mjs';
+import {worldShell} from './world-shell.mjs?v=3';
+import {createPlaces} from './world-places.mjs?v=3';
+import {createExhibitKit,createRayCaption} from './exhibit-kit.mjs';
+import {buildCityExhibit} from './exhibit-city.mjs';
+import {buildMachineExhibit} from './exhibit-machines.mjs';
+import {buildArchive} from './exhibit-archive.mjs';
+import {buildSystemsExhibit} from './exhibit-systems.mjs';
 import {createShore} from './world-shore.mjs';
-import {createPortals} from './world-portals.mjs';
+import {createPortals} from './world-portals.mjs?v=3';
 import {createNudgeControl} from './world-nudge.mjs';
-import {createXRViewer} from './world-xr.mjs';
-import {createLightRenderer} from './world-lite.mjs?v=2';
+import {createXRViewer} from './world-xr.mjs?v=3';
+import {createLightRenderer} from './world-lite.mjs?v=3';
 import {deviceQuaternion, headingOffset, centreOrientation} from './world-math.mjs';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -15,15 +20,15 @@ const seed = n => { const x = Math.sin(n * 127.1 + 31.7) * 43758.5453; return x 
 // Read the actual portfolio, so this second view cannot become a second source of facts.
 function chapters() {
   const specs = [
-    ['lake', 'Meet Michele', 'CAREER OVERVIEW', '#ffcf9c', 0, 'square'],
-    ['field', 'Conferences', 'IN THE FIELD', '#a8dfe5', .48, 'lecture'],
-    ['simulation', 'Simulation', 'FOLLOW THE OIL', '#ffb998', -.48, 'workshop'],
-    ['papers', 'Paper trail', 'IDEAS, PUBLISHED', '#a9cefb', -.99, 'square'],
-    ['award', 'The helix', '3D PIONEERS', '#ffacb3', .99, 'square'],
-    ['agents', 'Engineering AI', 'TOOLS FOR AGENTS', '#a8e7d2', 1.56, 'lecture'],
-    ['automation', 'Design studies', 'ONE RUN, MANY DESIGNS', '#c4b8ff', -1.56, 'workshop']
+    ['lake', 'Meet Michele', 'CAREER OVERVIEW', '#ffcf9c', 0],
+    ['field', 'Conferences', 'IN THE FIELD', '#a8dfe5', .48],
+    ['simulation', 'Simulation', 'FOLLOW THE OIL', '#ffb998', -.48],
+    ['papers', 'Paper trail', 'IDEAS, PUBLISHED', '#a9cefb', -.99],
+    ['award', 'The helix', '3D PIONEERS', '#ffacb3', .99],
+    ['agents', 'Engineering AI', 'TOOLS FOR AGENTS', '#a8e7d2', 1.56],
+    ['automation', 'Design studies', 'ONE RUN, MANY DESIGNS', '#c4b8ff', -1.56]
   ];
-  return specs.map(([id, title, caption, color, angle, destination]) => {
+  return specs.map(([id, title, caption, color, angle]) => {
     const section = document.getElementById(id);
     const heading = clean(section.querySelector('h2'));
     let pages;
@@ -51,7 +56,7 @@ function chapters() {
         note: id === 'simulation' ? 'Illustrated study · the full chapter includes the interactive model' : ''
       }));
     }
-    return {id,title,caption,color,angle,destination,pages:pages.length ? pages : [{title:heading,text:clean(section.querySelector('p:not(.eyebrow)'))}]};
+    return {id,title,caption,color,angle,pages:pages.length ? pages : [{title:heading,text:clean(section.querySelector('p:not(.eyebrow)'))}]};
   });
 }
 
@@ -87,6 +92,7 @@ export async function createWorld({onNavigate=()=>{}}={}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); renderer.outputColorSpace = T.SRGBColorSpace;
   root.prepend(renderer.domElement); document.body.append(root);
   const scene = new T.Scene();
+  const rayCaption=createRayCaption(scene);
   const camera = new T.PerspectiveCamera(65,1,.05,480); camera.position.set(0,2.7,0); camera.rotation.order = 'YXZ';
   const stereoCamera = new T.StereoCamera(); stereoCamera.eyeSep = .064; stereoCamera.aspect = .5;
   const leftRT = new T.WebGLRenderTarget(1,1), rightRT = new T.WebGLRenderTarget(1,1);
@@ -104,10 +110,18 @@ export async function createWorld({onNavigate=()=>{}}={}) {
   let trip = null, travel = null, nudgeEnabled = false, xr, sessionAttempt = 0;
   let hover = null, fov = 75, statusTimeout;
   const inViewer = () => stereo || !!xr?.isPresenting();
-  const places = createPlaces(scene);
+  const places = createPlaces(scene,(id,stage,architecture)=>{
+    const kit=createExhibitKit(message=>say(message,3200),refreshActions,()=>!reduced());
+    let exhibit;
+    if(id==='lake'||id==='field')exhibit=buildCityExhibit(id,stage,kit,architecture);
+    else if(id==='simulation'||id==='award')exhibit=buildMachineExhibit(id,stage,kit,architecture);
+    else if(id==='papers')exhibit=buildArchive(stage,kit);
+    else exhibit=buildSystemsExhibit(id,stage,kit);
+    return {...exhibit,actions:kit.actions};
+  });
   const reduced = () => (active ? root.dataset.worldMotion : document.documentElement.dataset.motion) === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const say = (text, duration = 5500) => { clearTimeout(statusTimeout); $('.world-status').textContent = text; if(duration)statusTimeout=setTimeout(()=>$('.world-status').textContent='',duration); };
-  const bursts = [], images = new Map();
+  const bursts = [];
   
 
   // The sky and water share a warm reflection off the western shore.
@@ -218,7 +232,7 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     return mesh;
   }
   function hudButton(title,x,action){
-    const mesh=viewerButton(title,.49,.18,action);mesh.position.set(x,-.81,-1.6);
+    const mesh=viewerButton(title,.49,.18,action);mesh.position.set(x,-1.34,-1.55);
     hudControls.add(mesh);hudActions.push(mesh);
   }
   hudButton('Lake',-.58,closePanel);
@@ -226,52 +240,18 @@ export async function createWorld({onNavigate=()=>{}}={}) {
   hudButton('Exit',.58,()=>xr?.isPresenting() ? xr.end() : exitStereo());
 
   hudActions[0].visible=false;
-  const vrPanel=new T.Group();scene.add(vrPanel);vrPanel.visible=false;
-  const panelCanvas=document.createElement('canvas');panelCanvas.width=1024;panelCanvas.height=850;
-  const panelTexture=new T.CanvasTexture(panelCanvas);panelTexture.colorSpace=T.SRGBColorSpace;
-  const panelMesh=new T.Mesh(new T.PlaneGeometry(3.5,3.5*850/1024),new T.MeshBasicMaterial({map:panelTexture,transparent:true,side:T.DoubleSide}));vrPanel.add(panelMesh);
-  const panelActions=[];
-  for(const [label,x,y,width,fn] of [
-    ['‹  Prev',-.96,-1.23,.94,()=>changePage(-1)],
-    ['Next  ›',.96,-1.23,.94,()=>changePage(1)],
-    ['×',1.50,1.22,.42,closePanel]
-  ]){
-    const mesh=viewerButton(label,width,label==='×'?width:width*.33,fn);
-    mesh.position.set(x,y,.025);vrPanel.add(mesh);panelActions.push(mesh);
-  }
-  function wrap(c,text,x,y,maxWidth,lineHeight){
-    const words=text.split(' ');let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){c.fillText(line,x,y);line=word;y+=lineHeight;}else line=test;}if(line)c.fillText(line,x,y);return y+lineHeight;
-  }
-  function paintPanel(){
-    if(!selected)return;
-    const p=selected.pages[pageIndex],c=panelCanvas.getContext('2d');c.clearRect(0,0,1024,850);
-    c.fillStyle='#13233aef';c.beginPath();c.roundRect(2,2,1020,846,30);c.fill();c.strokeStyle=selected.color;c.lineWidth=2;c.stroke();
-    c.fillStyle=selected.color;c.font='24px "Geist Mono",monospace';c.fillText(trip.place.name.toUpperCase()+'  /  '+(pageIndex+1)+' OF '+selected.pages.length,48,57);
-    c.fillStyle='#fff0e2';c.font='550 57px Geist,sans-serif';
-    let y=wrap(c,p.title,48,141,910,64)+8;
-    const img=images.get(p.image);
-    if(img?.complete&&img.naturalWidth){
-      const h=172,w=Math.min(920,img.naturalWidth/img.naturalHeight*h);c.fillStyle='#e7e8e9';c.fillRect(48,y,920,h);
-      c.drawImage(img,48+(920-w)/2,y,w,h);y+=h+48;
-    }
-    c.fillStyle='#e0e8f7';c.font='41px Geist,sans-serif';y=wrap(c,p.text,48,y,928,53);
-    c.fillStyle='#c1cfdf';c.font='26px Geist,sans-serif';
-    if(p.note)wrap(c,p.note,48,y+22,928,33);
-    c.strokeStyle='#8296b344';c.beginPath();c.moveTo(48,755);c.lineTo(976,755);c.stroke();panelTexture.needsUpdate=true;
-  }
+  // The text reader is available on request, and opens automatically for the
+  // canvas fallback. In headset mode the actual exhibit owns the whole view.
   function updatePanel(){
     if(!selected)return;
     const p=selected.pages[pageIndex];$('[data-mini-label]').textContent=selected.caption;
-    $('[data-place-name]').textContent=selected.destination==='lecture' ? 'EPFL lecture room · illustrated' : trip.place.name;
+    $('[data-place-name]').textContent=selected.id==='field' ? 'EPFL lecture room · illustrated' : trip.place.name;
     $('.world-mini-body').scrollTop=0;
     $('.world-mini h3').textContent=p.title;$('.mini-copy').textContent=p.text;$('.mini-source').textContent=p.note||'';
-    const img=$('.world-mini img');img.hidden=!p.image;if(p.image){img.src=p.image;img.alt=p.title;
-      if(!images.has(p.image)){const im=new Image();im.onload=()=>paintPanel();im.onerror=()=>{if(img.src===p.image)img.hidden=true;};im.src=p.image;images.set(p.image,im);}
-    }
+    const img=$('.world-mini img');img.hidden=!p.image;
+    if(p.image){img.src=p.image;img.alt=p.title;img.onerror=()=>{img.hidden=true;};}
     $('.world-mini output').textContent=(pageIndex+1)+' / '+selected.pages.length;
     $('[data-prev]').disabled=pageIndex===0;$('[data-next]').disabled=pageIndex===selected.pages.length-1;
-    panelActions[0].visible=pageIndex>0;panelActions[1].visible=pageIndex<selected.pages.length-1;
-    paintPanel();
   }
   function burst(position,color){
     if(reduced())return;
@@ -288,30 +268,52 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     hudControls.position.copy(position);
     hudControls.rotation.y=heading;hudActions[0].visible=!!trip;
   }
-  function showCard() {
-    root.classList.add('world-has-panel');
-    $('.world-mini').hidden=inViewer();
-    if(inViewer()){
-      const heading=trip.place.yaw;
-      const direction=new T.Vector3(-Math.sin(heading),0,-Math.cos(heading));
-      const right=new T.Vector3(Math.cos(heading),0,-Math.sin(heading));
-      vrPanel.position.copy(trip.place.position).addScaledVector(direction,4.6).addScaledVector(right,.65);
-      vrPanel.lookAt(trip.place.position);vrPanel.visible=true;
-    } else {
-      $('[data-mini-close]').focus({preventScroll:true});
+  const guide=$('.world-mini'),toolsBar=$('.exhibit-tools'),actionList=$('[data-exhibit-actions]');
+  const actionButtons=new Map();
+  function refreshActions(){
+    if(!selected || !actionList || guide.hidden)return;
+    const entries=places.actions().filter(entry=>visible(entry.object));
+    const seen=new Set(),available=new Set();
+    for(const entry of entries){
+      const label=entry.label();
+      if(seen.has(label))continue;
+      seen.add(label);available.add(entry);
+      let button=actionButtons.get(entry);
+      if(!button){
+        button=document.createElement('button');button.type='button';button.onclick=entry.invoke;
+        actionButtons.set(entry,button);actionList.append(button);
+      }
+      button.textContent=label;
     }
-    updatePanel();
+    for(const [entry,button] of actionButtons){
+      if(!available.has(entry)){button.remove();actionButtons.delete(entry);}
+    }
+    actionList.hidden=!available.size;
+  }
+  function setGuide(open,focus=false){
+    guide.hidden=!open;$('[data-exhibit-guide]').setAttribute('aria-expanded',String(open));
+    if(open){updatePanel();refreshActions();if(focus)$('[data-guide-close]').focus({preventScroll:true});}
+    else if(focus)$('[data-exhibit-guide]').focus({preventScroll:true});
+  }
+  function showExhibit(){
+    root.classList.add('world-has-panel');
+    root.dataset.exhibit=selected.id;
+    places.arrive();
+    toolsBar.hidden=inViewer();
+    setGuide(renderer.light&&!inViewer());
+    if(!inViewer())surface.focus({preventScroll:true});
   }
   function resetLake(focus=false) {
     const previous=trip;
-    travel=null;trip=null;selected=null;vrPanel.visible=false;
+    travel=null;trip=null;selected=null;toolsBar.hidden=true;delete root.dataset.exhibit;
     camera.position.copy(home);
     yaw=previous?.homeYaw ?? 0;pitch=previous?.homePitch ?? 0;
     camera.rotation.set(pitch,yaw,0,'YXZ');
     if(stereo && previous)sensorOffset=previous.sensorOffset;
     if(xr?.isPresenting())xr.teleport(home,yaw);
     positionViewerControls(home,yaw);
-    places.hide();bubbles.forEach(b=>b.group.visible=true);
+    places.hide();rayCaption(null,camera);bubbles.forEach(b=>b.group.visible=true);
+    resize();
     root.classList.remove('world-away','world-travelling','world-has-panel','world-on-target');
     $('.world-mini').hidden=true;$('.world-heading').removeAttribute('aria-hidden');
     $('[data-travel-label]').textContent='';
@@ -323,7 +325,7 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     const from=trip.progress;
     root.classList.add('world-away','world-travelling');
     root.classList.remove('world-has-panel','world-on-target');
-    $('.world-mini').hidden=true;vrPanel.visible=false;hover=null;
+    setGuide(false);toolsBar.hidden=true;$('[data-exhibit-aim]').textContent='';places.depart();hover=null;pointer=null;
     $('[data-travel-label]').textContent=to ? 'Flying to '+trip.place.name : 'Returning to Lac Léman';
     nudge.reset();
     travel={from,to,start:performance.now(),duration:Math.abs(to-from)*(to ? 1350 : 1050)};
@@ -346,19 +348,20 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     if(stereo&&sensorReady) sensorOffset=headingOffset(orientationQuaternion(latestOrientation))+yaw;
     if(xr?.isPresenting())xr.teleport(place.position,yaw);
     positionViewerControls(place.position,yaw);
-    showCard();
+    showExhibit();
   }
   function selectChapter(id) {
     if(!active||trip)return;
     const chapter=data.find(d=>d.id===id);
     if(!chapter)return;
-    setSetup(false);say('');
+    setSetup(false);say('');$('[data-exhibit-aim]').textContent='';
     const place=places.get(id);
     const heading=inViewer() ? new T.Euler().setFromQuaternion(camera.quaternion,'YXZ').y : yaw;
     trip={chapter,place,homeYaw:heading,homePitch:pitch,sensorOffset,progress:0,
       turn:Math.atan2(Math.sin(place.yaw-heading),Math.cos(place.yaw-heading)),
       curve:new T.QuadraticBezierCurve3(home,place.via,place.position)};
     selected=chapter;pageIndex=0;
+    resize();
     const bubble=bubbles.find(b=>b.chapter===chapter);
     if(!inViewer())burst(bubble.group.position,chapter.color);
     bubbles.forEach(b=>b.group.visible=false);
@@ -387,9 +390,11 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     pageIndex=clamp(pageIndex+delta,0,selected.pages.length-1);
     updatePanel();nudge.reset();
   }
-  $('[data-lake-back]').onclick=$('[data-mini-close]').onclick=closePanel;
+  $('[data-lake-back]').onclick=closePanel;
+  $('[data-exhibit-guide]').onclick=()=>setGuide(guide.hidden,true);
+  $('[data-guide-close]').onclick=()=>setGuide(false,true);
   $('[data-prev]').onclick=()=>changePage(-1);$('[data-next]').onclick=()=>changePage(1);
-  $('[data-read-chapter]').onclick=()=>{
+  $('[data-exhibit-read]').onclick=$('[data-read-chapter]').onclick=()=>{
     if(!selected)return;
     const section=document.getElementById(selected.id);
     close();section.scrollIntoView({behavior:'instant'});
@@ -429,7 +434,7 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     addEventListener('deviceorientation',onOrientation);
     hud.visible=true;hudControls.visible=true;
     if(travel)advanceTravel(1);
-    if(trip)showCard();
+    if(trip)showExhibit();
     recenter();resize();surface.focus();
     sensorTimer=setTimeout(()=>{if(stereo&&!sensorReady){exitStereo();say('No head tracking readings. Drag to look around, or open Phone viewer on a phone.',9000);}},3500);
     try{await screen.orientation?.lock?.('landscape');}catch{}
@@ -448,7 +453,12 @@ export async function createWorld({onNavigate=()=>{}}={}) {
   function resize(){
     if(xr?.isPresenting())return;
     const w=innerWidth,h=innerHeight;renderer.setSize(w,h);
-    camera.aspect=w/h;camera.fov=stereo?fov:(w<650?72:62);camera.updateProjectionMatrix();
+    camera.aspect=w/h;camera.fov=stereo?fov:(w<650?72:62);
+    if(!stereo && !renderer.light && camera.aspect<.78 && selected?.id==='lake'){
+      const vertical=2*Math.atan(Math.tan(T.MathUtils.degToRad(26))/camera.aspect);
+      camera.fov=Math.min(105,Math.max(camera.fov,T.MathUtils.radToDeg(vertical)));
+    }
+    camera.updateProjectionMatrix();
     if(!stereo)return;
     const ratio=renderer.getPixelRatio();leftRT.setSize(Math.floor(w*ratio/2),Math.floor(h*ratio));rightRT.setSize(Math.floor(w*ratio/2),Math.floor(h*ratio));
   }
@@ -456,18 +466,20 @@ export async function createWorld({onNavigate=()=>{}}={}) {
   const visible = object => {let p=object;while(p){if(!p.visible)return false;p=p.parent;}return true;};
   function targets(){
     if(travel)return [];
-    const objects=inViewer() ? [...interactables,...panelActions,...hudActions] : interactables;
+    const objects=trip ? places.actions().flatMap(entry=>entry.meshes) : [...interactables];
+    if(inViewer())objects.push(...hudActions);
     return objects.filter(visible);
   }
-  function targetAt(x,y){
+  function hitAt(x,y){
     cursor.set(x,y);ray.setFromCamera(cursor,camera);
-    return ray.intersectObjects(targets(),false)[0]?.object;
+    return ray.intersectObjects(targets(),false)[0];
   }
+  const targetAt=(x,y)=>hitAt(x,y)?.object;
   function aimAction(){
     if(travel || !$('.world-calibration').hidden)return;
-    if(!inViewer() && selected){
+    if(!inViewer() && !guide.hidden){
       const control=document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('button');
-      if(control?.matches('[data-prev],[data-next],[data-mini-close],[data-lake-back]')&&!control.disabled)control.click();
+      if(control?.matches('[data-prev],[data-next],[data-guide-close],[data-lake-back],[data-exhibit-actions] button')&&!control.disabled)control.click();
     }else{
       const target=targetAt(0,0);
       if(target){gazeTarget=target;gazeFired=true;target.userData.action();}
@@ -482,21 +494,26 @@ export async function createWorld({onNavigate=()=>{}}={}) {
   const surface=renderer.domElement;
   surface.addEventListener('pointerdown',e=>{
     if(travel || pointer || e.button!==0)return;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
+    const grab=!inViewer()&&trip ? targetAt(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)?.userData.turnExhibit : null;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,grab};
     moved=false;surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener('pointermove',e=>{
     if(pointer?.id===e.pointerId){
       if(Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY)>6)moved=true;
-      if(!inViewer()&&!travel&&moved){
+      if(pointer.grab&&!travel&&moved){
+        pointer.grab((e.clientX-pointer.x)*.012);
+      }else if(!inViewer()&&!travel&&moved){
         yaw-=(e.clientX-pointer.x)*.004;
         pitch=clamp(pitch-(e.clientY-pointer.y)*.003,-.8,.85);
       }
       pointer.x=e.clientX;pointer.y=e.clientY;
     }
-    else if(!inViewer()&&!trip){
+    else if(!inViewer()&&!travel){
       hover=targetAt(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);
       surface.style.cursor=hover?'pointer':'grab';
+      const action=hover?.userData.exhibitAction;
+      $('[data-exhibit-aim]').textContent=action ? action.label()+(hover.userData.turnExhibit?' · drag to turn':'') : '';
     }
   });
   surface.addEventListener('pointerup',e=>{
@@ -508,11 +525,12 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     }
   });
   surface.addEventListener('pointercancel',()=>{pointer=null;});
-  surface.addEventListener('pointerleave',()=>{hover=null;});
+  surface.addEventListener('pointerleave',()=>{hover=null;$('[data-exhibit-aim]').textContent='';});
   root.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
       e.preventDefault();e.stopPropagation();
       if(!$('.world-calibration').hidden)$('[data-calibration-close]').click();
+      else if(!guide.hidden&&!renderer.light)setGuide(false,true);
       else if(trip)closePanel();else if(stereo)exitStereo();else close();
     }
     if(e.target===surface&&!travel){
@@ -545,7 +563,7 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     shore?.update(elapsed);
     if(stereo&&sensorReady){camera.quaternion.copy(centreOrientation(orientationQuaternion(latestOrientation),sensorOffset));}
     else if(!nativeXR)camera.rotation.set(pitch,yaw,0,'YXZ');
-    places.update(elapsed);
+    places.update(elapsed,dt);
     for(const [i,b] of bubbles.entries()){
       if(!b.group.visible)continue;
       b.group.position.y=b.height+(moving?Math.sin(elapsed*.65+i)*.047:0);
@@ -558,12 +576,15 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.life+=dt;const a=b.mesh.geometry.attributes.position;for(let j=0;j<a.count;j++){a.array[j*3]+=b.vel[j*3]*dt;a.array[j*3+1]+=b.vel[j*3+1]*dt;a.array[j*3+2]+=b.vel[j*3+2]*dt;}a.needsUpdate=true;b.mesh.material.opacity=Math.max(0,1-b.life/1.1);if(b.life>1.1){scene.remove(b.mesh);b.mesh.geometry.dispose();b.mesh.material.dispose();bursts.splice(i,1);}}
     camera.updateMatrixWorld();scene.updateMatrixWorld();
     if(stereo){
-      const target=sensorReady ? targetAt(0,0) : null;
+      const hit=sensorReady ? hitAt(0,0) : null;
+      rayCaption(hit,camera);
+      const target=hit?.object;
       if(target!==gazeTarget){gazeTarget=target;gazeStart=now;gazeFired=false;}
-      progress.visible=!!target&&!gazeFired;const fraction=clamp((now-gazeStart)/1450,0,1);
+      const dwell=!!target && !nudgeEnabled && target.userData.allowDwell!==false;
+      progress.visible=dwell&&!gazeFired;const fraction=clamp((now-gazeStart)/1450,0,1);
       progress.geometry.setDrawRange(0,6*Math.floor(40*fraction));
       reticle.material.color.set(target?'#ffc49c':'#ffffff');
-      if(target&&!gazeFired&&fraction===1){gazeFired=true;progress.visible=false;target.userData.action?.();}
+      if(dwell&&!gazeFired&&fraction===1){gazeFired=true;progress.visible=false;target.userData.action?.();}
     }
     else if(nudgeEnabled&&!nativeXR){
       gazeTarget=targetAt(0,0);
@@ -584,12 +605,12 @@ export async function createWorld({onNavigate=()=>{}}={}) {
     frame=requestAnimationFrame(animate);
   }
   xr=createXRViewer({
-    renderer,scene,camera,button:$('[data-xr]'),targets,
+    renderer,scene,camera,button:$('[data-xr]'),targets,onPoint:hit=>rayCaption(hit,camera),
     onStart:()=>{
       cancelAnimationFrame(frame);frame=0;lastTime=0;
       setSetup(false);hud.visible=false;hudControls.visible=true;root.classList.add('world-stereo');
       if(travel)advanceTravel(1);
-      if(trip){xr.teleport(trip.place.position,trip.place.yaw);showCard();}
+      if(trip){xr.teleport(trip.place.position,trip.place.yaw);showExhibit();}
       else xr.teleport(home,yaw);
     },
     onEnd:()=>{
