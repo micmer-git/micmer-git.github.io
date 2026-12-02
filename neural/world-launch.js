@@ -97,7 +97,7 @@
     if (route !== 'page' && !world) {
       setLoading(true);
       try {
-        loading ??= import('./world.mjs?v=2').then(module => module.createWorld({onNavigate: navigate}));
+        loading ??= import('./world.mjs?v=3').then(module => module.createWorld({onNavigate: navigate}));
         world = await loading;
       } catch (error) {
         loading = null;

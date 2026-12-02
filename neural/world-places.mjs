@@ -361,7 +361,7 @@ function lecture(group, shapes) {
     c.fillStyle='#dde5d7';c.font='19px "Geist Mono", monospace';c.fillText('VALENCIA',634,484);c.fillText('LAUSANNE',859,350);c.fillText('BERLIN',968,119);
     c.fillStyle='#a5c4c1';c.font='22px "Geist Mono", monospace';c.fillText('ICEM   /   CTI SYMPOSIUM',61,h-65);
   });
-  surface(group,screenX,screenY,-10.845,8.94,4.78,slide);
+  surface(group,screenX,screenY,-10.845,8.94,4.78,slide).name='Auditorium projection';
   box(-5.65,1.19,-8,.89,1.27,.64,'#915d50');
   box(-5.65,1.88,-8,1.15,.095,.85,'#d6a77e',-.12);
   box(-5.68,2.02,-7.95,.024,.22,.024,'#4e4b50');
@@ -438,15 +438,16 @@ function workshop(group, shapes) {
   box(3.75,5.47,-2.55,.66,.4,.7,'#d2995c');
   box(3.75,4.48,-2.55,.042,1.58,.042,'#485a60');
   part('pole',3.75,3.64,-2.55,.19,.15,.19,'#d8a363');
-  const ax=-1.32,az=-2.35;
+  const ax=.12,az=-.25;
   shadow(group,ax,.032,az,8,7.2);
   box(ax,.54,az,5.72,.99,3.6,'#384f5c');
   box(ax,1.1,az,5.91,.17,3.77,'#8ca7a9');
   box(ax,.84,az+1.79,5.4,.08,.055,'#a1c9be');
   // Local axis runs through the motor. The diagonal mounting reveals both the
   // stator face and the physical gap to the copper rotor.
-  const motor=new T.Group(); motor.position.set(ax,2.65,az);motor.rotation.y=-.63;group.add(motor);
-  const rim=(radius,tube,z,color,parent=motor)=>{
+  const motor=new T.Group(); motor.name='atelier-motor';motor.position.set(ax,2.65,az);motor.rotation.y=-.83;group.add(motor);
+  const stator=new T.Group();stator.name='atelier-stator';motor.add(stator);
+  const rim=(radius,tube,z,color,parent=stator)=>{
     const mesh=new T.Mesh(new T.TorusGeometry(radius,tube,8,64),new T.MeshStandardMaterial({color,roughness:.5,metalness:.18}));
     mesh.position.z=z;parent.add(mesh);return mesh;
   };
@@ -457,8 +458,8 @@ function workshop(group, shapes) {
   for(let i=0;i<22;i++){
     const a=i/22*tau;t.position.set(Math.cos(a)*.89,Math.sin(a)*.89,-.72);t.rotation.z=a-Math.PI/2;t.updateMatrix();teeth.setMatrixAt(i,t.matrix);
   }
-  motor.add(teeth);
-  const rotor=new T.Group();rotor.position.z=.83;motor.add(rotor);
+  stator.add(teeth);
+  const rotor=new T.Group();rotor.name='atelier-rotor';rotor.position.z=.83;motor.add(rotor);
   const hub=new T.Mesh(new T.CylinderGeometry(.56,.56,.94,36),new T.MeshStandardMaterial({color:'#c58762',roughness:.55}));
   hub.rotation.x=Math.PI/2;rotor.add(hub);
   for(const z of [-.45,-.28,-.11,.06,.23,.4])rim(.565,.043,z,'#e3ac78',rotor);
@@ -468,19 +469,10 @@ function workshop(group, shapes) {
   }
   rotor.add(vents);rim(.262,.034,.485,'#e6b684',rotor);
   const axle=new T.Mesh(new T.CylinderGeometry(.13,.13,2.88,24),new T.MeshStandardMaterial({color:'#a7c7c7',roughness:.46}));
-  axle.rotation.x=Math.PI/2;axle.position.z=.38;motor.add(axle);
+  axle.name='atelier-shaft';axle.rotation.x=Math.PI/2;axle.position.z=.38;motor.add(axle);
   for (const z of [-1.03,.86]){
     const p=v(0,-1.04,z).applyAxisAngle(v(0,1,0),motor.rotation.y);
     box(ax+p.x,1.42,az+p.z,.33,.68,.37,'#687f84');
-  }
-  // A few restrained inspection streaks show the rotation even at a distance.
-  for(let i=0;i<5;i++){
-    const streak=[];
-    for(let j=0;j<=56;j++){
-      const z=-1.46+j/56*3.1, a=i*.32+z*.55;
-      streak.push(v(Math.cos(a)*1.32, Math.sin(a)*1.32,z));
-    }
-    motor.add(new T.Line(new T.BufferGeometry().setFromPoints(streak),new T.LineBasicMaterial({color:'#a7e5d6',transparent:true,opacity:.8})));
   }
   for (const x of [-6.7,5.75]) {
     box(x,1.12,-6.9,2.55,.15,1.1,'#9da9a1');
@@ -494,11 +486,15 @@ function workshop(group, shapes) {
 const locations = {
   square: {name:'Place de la Palud', build:square, origin:v(1,.33,-57), yaw:-.015, eye:2.6, entrance:7.6, via:v(-3.9,5.4,-20)},
   lecture: {name:'EPFL lecture room', build:lecture, origin:v(31,.66,-49), yaw:-.55, eye:2.72, entrance:7.1, via:v(15,4.5,-16)},
-  workshop: {name:'Lakeside atelier', build:workshop, origin:v(-28,.57,-39), yaw:.63, eye:2.55, entrance:5.85, via:v(-11.5,4.3,-11)}
+  workshop: {name:'Lakeside atelier', build:workshop, origin:v(-28,.57,-39), yaw:.63, eye:2.55, entrance:5.85, via:v(-11.5,4.3,-11)},
+  archive: {name:'The paper archive', origin:v(-53,.39,-34), yaw:1.00, eye:1.65, entrance:0, via:v(-22,4.2,-12)},
+  print: {name:'Co-extrusion studio', origin:v(51,.38,-32), yaw:-1.02, eye:1.65, entrance:0, via:v(21,4.1,-13)},
+  tunnel: {name:'Design wind tunnel', origin:v(-57,.42,2), yaw:1.6, eye:1.65, entrance:0, via:v(-23,3.8,0)},
+  observatory: {name:'Signal observatory', origin:v(61,.75,1), yaw:-1.55, eye:1.65, entrance:0, via:v(25,4.7,-1)}
 };
-const routes = {lake:'square',papers:'square',award:'square',field:'lecture',agents:'lecture',simulation:'workshop',automation:'workshop'};
+const routes = {lake:'square',papers:'archive',award:'print',field:'lecture',agents:'observatory',simulation:'workshop',automation:'tunnel'};
 
-export function createPlaces(scene) {
+export function createPlaces(scene, buildExhibit) {
   const geometry = {
     box:shaded(new T.BoxGeometry(1,1,1)), roof:shaded(hippedRoof()),
     pole:shaded(new T.CylinderGeometry(1,1,1,12)), cone:shaded(new T.ConeGeometry(1,1,8)),
@@ -509,18 +505,31 @@ export function createPlaces(scene) {
   let current;
   for (const [key, spec] of Object.entries(locations)) {
     const position=v(0,spec.eye,spec.entrance).applyAxisAngle(v(0,1,0),spec.yaw).add(spec.origin);
-    poses.set(key,{name:spec.name,position,yaw:spec.yaw,via:spec.via});
+    poses.set(key,{key,name:spec.name,position,yaw:spec.yaw,via:spec.via});
   }
-  function hide() { if(current)current.group.visible=false; current=null; }
+  function depart() {
+    if(current?.entered){current.entered=false;current.exhibit?.leave?.();}
+  }
+  function hide() { depart();if(current)current.group.visible=false;current=null; }
+  function arrive() {
+    if(current&&!current.entered){current.entered=true;current.exhibit?.enter?.();}
+  }
   function show(id) {
     const key=routes[id],spec=locations[key];
     if(!spec){hide();return;}
     if(!places.has(key)) {
       const group=new T.Group();group.position.copy(spec.origin);group.rotation.y=spec.yaw;group.name=spec.name;
-      const shapes=staticShapes(group,geometry,material), tick=spec.build(group,shapes);
-      shapes.finish();group.visible=false;scene.add(group);places.set(key,{group,tick});
+      const shapes=staticShapes(group,geometry,material), tick=spec.build?.(group,shapes);
+      if(!spec.build)embankment(group,[[-9,2],[-7,4.2],[1,4.6],[8,3.1],[12,-8],[17,-34],[-15,-34],[-10,-10]],-.14,'#738078','#656473');
+      shapes.finish();
+      const stage=new T.Group();stage.position.set(0,spec.eye,spec.entrance);group.add(stage);
+      const exhibit=buildExhibit?.(id,stage,group);
+      group.visible=false;scene.add(group);places.set(key,{group,tick,exhibit,entered:false});
     }
     hide();current=places.get(key);current.group.visible=true;
   }
-  return {get:id=>poses.get(routes[id]),show,hide,update(time){current?.tick?.(time);}};
+  return {get:id=>poses.get(routes[id]),show,hide,arrive,depart,
+    actions:()=>current?.entered ? current.exhibit?.actions || [] : [],
+    update(time,dt){current?.tick?.(time);current?.exhibit?.update?.(time,dt);}
+  };
 }

@@ -13,7 +13,7 @@ export function createLightRenderer() {
   }
   // Sample an equirectangular view in small tiles. Redraw only on a change of
   // pose or viewport, so a stationary visitor can read without a CPU paint loop.
-  let lastView;
+  let lastView, panorama, panoramaKey;
   function drawPlace(image,heading,pitch,fov) {
     const view=[image,heading,pitch,width,height,fov];
     if(lastView && view.every((v,i)=>v===lastView[i]))return;
@@ -47,7 +47,11 @@ export function createLightRenderer() {
     euler.setFromQuaternion(camera.quaternion,'YXZ');
     if(chapter){
       const portal=bubbles.find(b=>b.chapter===chapter);
-      const image=portal.panorama.image;
+      if(panoramaKey!==portal.place.key){
+        panoramaKey=portal.place.key;
+        panorama=new Image();panorama.src=new URL('./assets/world-'+panoramaKey+'.webp?v=3',import.meta.url).href;
+      }
+      const image=panorama;
       if(image?.naturalWidth){
         drawPlace(image,euler.y-portal.place.yaw,euler.x,camera.fov);
         return;
@@ -72,12 +76,12 @@ export function createLightRenderer() {
       if(!b.group.visible)continue;
       const p=point(b.group.position,camera);if(!p)continue;
       const r=focal*b.radius*b.group.scale.x/p.depth;if(p.x < -r*2 || p.x>width+r*2)continue;
-      const image=b.panorama.image;
+      const image=b.atlas.image;
       if(image?.naturalWidth){
         ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.clip();
-        const side=image.naturalWidth*.24;
+        const tile=image.naturalWidth/4,side=tile*.48;
         ctx.globalAlpha=.88;
-        ctx.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,p.x-r,p.y-r,2*r,2*r);
+        ctx.drawImage(image,b.column*tile+(tile-side)/2,b.row*tile+(tile-side)/2,side,side,p.x-r,p.y-r,2*r,2*r);
         ctx.restore();
       }
       const glow=ctx.createRadialGradient(p.x-r*.3,p.y-r*.45,0,p.x,p.y,r);

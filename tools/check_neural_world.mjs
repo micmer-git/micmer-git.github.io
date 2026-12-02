@@ -13,19 +13,17 @@ for(const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
 }
 // Every portal has a real portfolio source, a landing pose and a matching fallback panorama.
 const places=createPlaces(new Scene());
-const groups={square:['lake','papers','award'],lecture:['field','agents'],workshop:['simulation','automation']};
+const routes={lake:'square',papers:'archive',award:'print',field:'lecture',agents:'observatory',simulation:'workshop',automation:'tunnel'};
 const landings=new Set();
-for(const [panorama,ids] of Object.entries(groups)){
+for(const [id,panorama] of Object.entries(routes)){
   assert.ok(existsSync(resolve(root,'neural/assets',`world-${panorama}.webp`)),`Missing panorama ${panorama}`);
-  const place=places.get(ids[0]);
+  const place=places.get(id);
+  assert.equal(place.key,panorama);
   assert.ok(place.name && Number.isFinite(place.yaw) && place.position.length()>10 && place.via.y>0);
-  for(const id of ids){
-    assert.ok(html.includes(`id="${id}"`),`Missing chapter ${id}`);
-    assert.equal(places.get(id),place,`Portal ${id} lands at the wrong destination`);
-  }
-  landings.add(place);
+  assert.ok(html.includes(`id="${id}"`),`Missing chapter ${id}`);
+  landings.add(place.position.toArray().join(','));
 }
-assert.equal(landings.size,3);
+assert.equal(landings.size,7,'Each portal must have its own destination');
 // Recentring must remove compass heading without removing pitch or rolling the head.
 for(const alpha of [0,45,90,180,270,359])for(const beta of [65,90,115]){
   const q=deviceQuaternion({alpha,beta,gamma:0},0),before=new Vector3(0,0,-1).applyQuaternion(q);
@@ -41,4 +39,4 @@ for(const eye of [stereo.cameraL,stereo.cameraR])eye.matrixWorldInverse.copy(eye
 assert.ok(Math.abs(stereo.cameraL.matrixWorld.elements[12]-stereo.cameraR.matrixWorld.elements[12])>.06);
 const disparity=z=>{const p=new Vector3(0,2.7,z);return Math.abs(p.clone().project(stereo.cameraL).x-p.clone().project(stereo.cameraR).x);};
 assert.ok(disparity(-2)>disparity(-7),'Stereo lacks depth disparity');
-console.log('PASS: portfolio assets, seven chapters, three landing poses and panoramas, 18 recenter/pitch cases, screen rotation, stereo baseline and depth.');
+console.log('PASS: portfolio assets, seven distinct spatial exhibits and panoramas, 18 recenter/pitch cases, screen rotation, stereo baseline and depth.');

@@ -28,10 +28,15 @@ export function worldShell() {
       <nav class="world-dock" aria-label="World chapters"></nav>
     </div>
     <p class="world-status" role="status" aria-live="polite"></p>
-    <article class="world-mini" aria-label="Chapter preview" hidden>
+    <nav class="exhibit-tools" aria-label="Exhibit options" hidden>
+      <span data-exhibit-aim aria-hidden="true"></span>
+      <button type="button" data-exhibit-guide aria-controls="exhibit-guide" aria-expanded="false">Exhibit guide</button>
+      <button type="button" data-exhibit-read>Full chapter ↗</button>
+    </nav>
+    <article id="exhibit-guide" class="world-mini" aria-label="Exhibit guide" hidden>
       <header>
         <p data-place-name></p>
-        <button type="button" data-mini-close aria-label="Close chapter and return to the lake" title="Close chapter and return to the lake"><span aria-hidden="true">×</span></button>
+        <button type="button" data-guide-close aria-label="Close exhibit guide" title="Close exhibit guide"><span aria-hidden="true">×</span></button>
       </header>
       <div class="world-mini-body" tabindex="0" role="region" aria-label="Chapter details">
         <p class="world-mini-label" data-mini-label></p>
@@ -39,6 +44,7 @@ export function worldShell() {
         <img alt="" hidden>
         <p class="mini-copy"></p>
         <p class="mini-source"></p>
+        <div data-exhibit-actions role="group" aria-label="Operate exhibit"></div>
       </div>
       <footer>
         <div class="world-pager">
@@ -63,5 +69,5 @@ export function worldShell() {
       </div>
     </div>
     <div class="world-rotate">Rotate your phone to landscape.<br><small>Then place it in the viewer.</small></div>
-    <p class="world-sr">Choose a chapter to visit its destination. Escape returns to the lake, then to the portfolio. Use the arrow keys to look around. In a headset, hold the centre dot over a control to select it.</p>`;
+    <p class="world-sr">Choose a chapter to visit its exhibit. Aim and select the objects, or open Exhibit guide for keyboard controls. Escape returns to the lake, then to the portfolio. Use the arrow keys to look around. In a headset, hold the centre dot over a control to select it.</p>`;
 }
