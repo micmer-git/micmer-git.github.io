@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg role="img" aria-labelledby="chart-title chart-desc" xml:lang="it" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="720" viewBox="0 0 921.6 518.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title id="chart-title">Quante varianti ha esplorato MAHLE?</title>
+ <desc id="chart-desc">Circa 2.000 simulazioni CFD usate per addestrare i modelli, che hanno valutato oltre 30 milioni di geometrie virtuali. Scala logaritmica.</desc>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>Quante varianti ha esplorato MAHLE?</dc:title>
+    <dc:description>Circa 2.000 simulazioni CFD usate per addestrare i modelli, che hanno valutato oltre 30 milioni di geometrie virtuali. Scala logaritmica.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 518.4
+L 921.6 518.4
+L 921.6 0
+L 0 0
+z
+" style="fill: #f8f6f0"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 398.1312 382.0608
+L 831.2832 382.0608
+L 831.2832 195.4368
+L 398.1312 195.4368
+z
+" style="fill: #f8f6f0"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 411.093895 382.0608
+L 411.093895 195.4368
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #d6d1c8; stroke-width: 0.9; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="411.093895" y="400.419081" transform="rotate(-0 411.093895 400.419081)">1k</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 494.777118 382.0608
+L 494.777118 195.4368
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #d6d1c8; stroke-width: 0.9; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="494.777118" y="400.419081" transform="rotate(-0 494.777118 400.419081)">10k</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 578.460342 382.0608
+L 578.460342 195.4368
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #d6d1c8; stroke-width: 0.9; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="578.460342" y="400.419081" transform="rotate(-0 578.460342 400.419081)">100k</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 662.143565 382.0608
+L 662.143565 195.4368
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #d6d1c8; stroke-width: 0.9; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="662.143565" y="400.419081" transform="rotate(-0 662.143565 400.419081)">1M</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 745.826788 382.0608
+L 745.826788 195.4368
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #d6d1c8; stroke-width: 0.9; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="745.826788" y="400.419081" transform="rotate(-0 745.826788 400.419081)">10M</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 829.510011 382.0608
+L 829.510011 195.4368
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #d6d1c8; stroke-width: 0.9; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: middle" x="829.510011" y="400.419081" transform="rotate(-0 829.510011 400.419081)">100M</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="LineCollection_1">
+    <path d="M 411.093895 242.0928
+L 436.285056 242.0928
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #15191d; stroke-width: 3"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 411.093895 335.4048
+L 785.753832 335.4048
+" clip-path="url(#p0c921fac8d)" style="fill: none; stroke: #ae2a20; stroke-width: 3"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 786.35456 335.4048
+Q 795.517518 335.4048 802.444409 335.4048
+" style="fill: none; stroke: #ae2a20; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 797.244409 332.8048
+L 802.444409 335.4048
+L 797.244409 338.0048
+" style="fill: none; stroke: #ae2a20; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_13">
+    <defs>
+     <path id="mba18344958" d="M 0 4.5
+C 1.193414 4.5 2.338109 4.025852 3.181981 3.181981
+C 4.025852 2.338109 4.5 1.193414 4.5 0
+C 4.5 -1.193414 4.025852 -2.338109 3.181981 -3.181981
+C 2.338109 -4.025852 1.193414 -4.5 0 -4.5
+C -1.193414 -4.5 -2.338109 -4.025852 -3.181981 -3.181981
+C -4.025852 -2.338109 -4.5 -1.193414 -4.5 0
+C -4.5 1.193414 -4.025852 2.338109 -3.181981 3.181981
+C -2.338109 4.025852 -1.193414 4.5 0 4.5
+z
+" style="stroke: #15191d"/>
+    </defs>
+    <g clip-path="url(#p0c921fac8d)">
+     <use xlink:href="#mba18344958" x="436.285056" y="242.0928" style="fill: #15191d; stroke: #15191d"/>
+    </g>
+   </g>
+   <g id="line2d_14">
+    <defs>
+     <path id="m7625f828e4" d="M 0 4.5
+C 1.193414 4.5 2.338109 4.025852 3.181981 3.181981
+C 4.025852 2.338109 4.5 1.193414 4.5 0
+C 4.5 -1.193414 4.025852 -2.338109 3.181981 -3.181981
+C 2.338109 -4.025852 1.193414 -4.5 0 -4.5
+C -1.193414 -4.5 -2.338109 -4.025852 -3.181981 -3.181981
+C -4.025852 -2.338109 -4.5 -1.193414 -4.5 0
+C -4.5 1.193414 -4.025852 2.338109 -3.181981 3.181981
+C -2.338109 4.025852 -1.193414 4.5 0 4.5
+z
+" style="stroke: #ae2a20"/>
+    </defs>
+    <g clip-path="url(#p0c921fac8d)">
+     <use xlink:href="#m7625f828e4" x="785.753832" y="335.4048" style="fill: #ae2a20; stroke: #ae2a20"/>
+    </g>
+   </g>
+  </g>
+  <g id="line2d_15">
+   <path d="M 66.3552 465.0048
+L 855.2448 465.0048
+" style="fill: none; stroke: #d6d1c8; stroke-width: 2"/>
+  </g>
+  <g id="text_7">
+   <text style="fill: #ae2a20; font: 700 13px 'DejaVu Sans Mono', Consolas, monospace; text-anchor: start" x="66.3552" y="51.798387" transform="rotate(-0 66.3552 51.798387)">MAHLE  /  VENTILATORE RADIALE</text>
+  </g>
+  <g id="text_8">
+   <text style="fill: #15191d; font: 700 28px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="64.512" y="104.66705" transform="rotate(-0 64.512 104.66705)">Quante varianti ha esplorato MAHLE?</text>
+  </g>
+  <g id="text_9">
+   <text style="fill: #4c5457; font: 15px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="142.551863" transform="rotate(-0 66.3552 142.551863)">Due operazioni, ciascuna con il proprio conteggio.</text>
+  </g>
+  <g id="text_10">
+   <text style="fill: #15191d; font: 700 26px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="236.825575" transform="rotate(-0 66.3552 236.825575)">≈ 2.000</text>
+  </g>
+  <g id="text_11">
+   <text style="fill: #4c5457; font: 14px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="267.210325" transform="rotate(-0 66.3552 267.210325)">Simulazioni CFD per addestrare</text>
+  </g>
+  <g id="text_12">
+   <text style="fill: #4c5457; font: 14px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="285.872725" transform="rotate(-0 66.3552 285.872725)">i modelli surrogati</text>
+  </g>
+  <g id="text_13">
+   <text style="fill: #ae2a20; font: 700 26px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="334.803175" transform="rotate(-0 66.3552 334.803175)">&gt; 30 milioni</text>
+  </g>
+  <g id="text_14">
+   <text style="fill: #4c5457; font: 14px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="364.669525" transform="rotate(-0 66.3552 364.669525)">Geometrie valutate dai modelli</text>
+  </g>
+  <g id="text_15">
+   <text style="fill: #4c5457; font: 13px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="398.1312" y="435.932787" transform="rotate(-0 398.1312 435.932787)">Conteggi su scala logaritmica</text>
+  </g>
+  <g id="text_16">
+   <text style="fill: #4c5457; font: 11px 'DejaVu Sans', Arial, sans-serif; text-anchor: start" x="66.3552" y="493.441712" transform="rotate(-0 66.3552 493.441712)">Ogni intervallo sull’asse moltiplica il conteggio per 10.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p0c921fac8d">
+   <rect x="398.1312" y="195.4368" width="433.152" height="186.624"/>
+  </clipPath>
+ </defs>
+</svg>
