@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <title>La girante e la rete · micmer. × Neural Concept</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio-model.js"></script><script defer src="studio-draw.js"></script><script defer src="studio.js"></script>
+</head>
+<body>
+<main class="studio">
+  <header class="mast"><div class="brand"><strong>micmer<span>.</span></strong><i>×</i><img src="../assets/nc-logo-paper.webp" alt="Neural Concept"></div><div class="mast-right"><a class="guide-link" href="./" id="guide-link">Guida al caso</a><button type="button" class="method" id="method" aria-haspopup="dialog">Metodo <b>↗</b></button></div></header>
+  <section class="intro"><div><p class="kicker"><i></i> Intelligenza artificiale per la fluidodinamica</p><h1>La girante e la rete<span>.</span></h1></div><p class="standfirst">Come un modello impara a stimare le perdite e a individuare una zona a bassa pressione.</p></section>
+  <div class="instrument">
+    <section class="pane geometry"><h2><i class="tick"></i> Girante centrifuga</h2><canvas id="rotor" role="img" aria-label="Girante in assonometria, con pale curve e traiettorie illustrative del flusso"></canvas><div class="geom-read"><span id="blade-label">7 pale</span><span id="angle-label">β 30°</span><span>Acqua a 20 °C</span></div></section>
+    <section class="pane network"><h2><i class="tick"></i> Rete neurale <span>4 / 6 / 2</span></h2><canvas id="net" role="img" aria-label="Quattro ingressi, sei neuroni intermedi, due uscite. Lo spessore dei collegamenti indica il valore assoluto del peso."></canvas><div class="read-network"><span>Pesi <b class="pos">positivi</b> / <b class="neg">negativi</b></span><span id="epoch">Epoca 0</span></div></section>
+    <section class="pane outputs"><h2><i class="tick"></i> Previsione della rete</h2><div class="metric"><label>Perdita idraulica equivalente</label><div><strong id="loss">–</strong><small>kPa</small></div></div><div class="metric"><label>Margine sulla pressione di vapore</label><div><strong id="margin">–</strong><small>kPa</small></div></div><p class="verdict" id="verdict"></p></section>
+  </div>
+  <section class="story" aria-label="Racconto guidato"><div class="chapter"><div class="chapter-label" id="chapter-label"></div><h2 id="chapter-title"></h2><p id="chapter-copy"></p></div><div class="scope" id="scope"><h3 id="scope-title">Condizioni del caso</h3><div id="scope-body"></div></div></section>
+  <div class="transport"><div class="buttons"><button id="play" type="button">▶ Avvia</button><button id="replay" type="button" title="Riproduci dall’inizio" aria-label="Riproduci dall’inizio">↺</button></div><div class="progress"><div class="steps" aria-label="Capitoli"></div><input id="timebar" type="range" min="0" max="32" step=".1" value="0" aria-label="Posizione nel racconto guidato"></div><div class="step-controls"><span id="clock">00 / 32 s</span><button id="previous" type="button" aria-label="Fase precedente">←</button><button id="next" type="button" aria-label="Fase successiva">→</button></div></div>
+  <section class="manual" id="manual"><div class="manual-head"><div><p class="kicker"><i></i> Inferenza manuale</p><h2>Prova la tua girante</h2></div><button id="reset" type="button">Caso iniziale ↺</button></div><div id="parameters"></div><p class="footnote">Campo di addestramento: 5–9 pale, β 20–40°, portata 20–60 m³/h, pressione assoluta in ingresso 35–95 kPa.</p></section>
+  <footer><span>Esperimento didattico · dati sintetici · rete addestrata nel browser</span><a href="../?world">Portfolio immersivo ↗</a></footer>
+</main>
+<dialog id="method-dialog"><div class="dialog-head"><p class="kicker"><i></i> Metodo</p><button id="close-method" type="button" aria-label="Chiudi il metodo">×</button></div><h2>Che cosa impara la rete?</h2>
+<p>La girante è descritta dal numero di pale Z e dall’angolo d’uscita β. Per ogni geometria variano la portata Q e la pressione assoluta di ingresso. Le traiettorie nell’immagine illustrano il passaggio dell’acqua.</p>
+<h3>400 esempi sintetici</h3><p>25 coppie (Z, β), ciascuna con 16 condizioni operative. Tutti i casi di una geometria restano nello stesso insieme. La rete si allena su 15 geometrie, sceglie l’epoca su altre 5 e misura l’errore finale sulle ultime 5.</p>
+<h3>Due etichette analitiche</h3><p>Un’area efficace A = 0,0025 · [1 − 0,012 · (Z − 7)] m² dà la velocità media v = Q/(3600 A). La pressione dinamica q = 998 v²/2000 è in kPa.</p><p>Con i = (Q − 42)/22 − (β − 30)/34, la perdita è q · [0,66 + 0,18 i² + 0,014 (Z − 7)²]. Il margine locale è p<sub>in</sub> − q · [2,04 + 0,12 i + 0,022 (30 − β) + 0,018 (Z − 7)] − 2,34 kPa. I coefficienti sono scelti per questo esperimento.</p>
+<h3>Addestramento e validazione</h3><p>Una rete densa con 6 neuroni tanh e 2 uscite lineari aggiorna 44 parametri con Adam per 160 epoche. Le uscite sono standardizzate sul training set. La curva mostra l’errore quadratico medio in radice normalizzato. L’epoca con il valore più basso sulla validazione determina la rete finale.</p><p id="method-errors"></p>
+<h3>Quando tornare alla fisica</h3><p>Un margine vicino o inferiore a zero segnala che la pressione locale stimata si avvicina alla pressione di vapore. Per una decisione sulla cavitazione occorrono CFD multifase e confronto con dati sperimentali. Gli errori riportati misurano soltanto la distanza dalla formula sintetica.</p><p class="reference"><a href="https://archives.standards.doxcelerate.com/documents/doe-handbook-1018-1-93-doe-fundamentals-handbook-mechanical-science-volume-1-of-2" target="_blank" rel="noopener">Riferimento fisico · DOE, Mechanical Science, vol. 1 ↗</a></p></dialog>
+</body></html>
