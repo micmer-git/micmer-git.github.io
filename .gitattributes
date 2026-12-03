@@ -2,3 +2,4 @@
 * text=auto
 
 *.aes256gcm binary
+/neural/vault/*.bin binary
