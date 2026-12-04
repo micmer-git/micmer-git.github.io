@@ -57,6 +57,26 @@ def build(source, gate, target):
     password=getpass.getpass('Viewing password: ')
     if not password:raise ValueError('A password is required')
     secret=AESGCM(hashlib.pbkdf2_hmac('sha256',password.encode(),salt,ROUNDS,32))
+    # This route uses a removable origin. Keep its independently hosted content
+    # out of the git-backed vault and rewrap only the routing credential.
+    if (source/'interview').exists():
+        raise ValueError('The interview directory is published separately from the portfolio vault')
+    route_path=target/'interview'/'route.bin'
+    wrapped_route=None
+    if route_path.exists():
+        from cryptography.exceptions import InvalidTag
+        previous=json.loads((target/'access-config.json').read_text())
+        old_salt=base64.b64decode(previous['salt'])
+        old_blob=route_path.read_bytes()
+        def unlock_route(passphrase):
+            old_key=hashlib.pbkdf2_hmac('sha256',passphrase.encode(),old_salt,previous['iterations'],32)
+            return AESGCM(old_key).decrypt(old_blob[:12],old_blob[12:],b'external-interview')
+        try:
+            route=unlock_route(password)
+        except InvalidTag:
+            route=unlock_route(getpass.getpass('Current viewing password for the existing interview link: '))
+        nonce=os.urandom(12)
+        wrapped_route=nonce+secret.encrypt(nonce,route,b'external-interview')
     vault=target/'vault'
     vault.mkdir(exist_ok=True)
     manifest={}
@@ -82,9 +102,15 @@ def build(source, gate, target):
             keep.add(rel)
         manifest[rel]=[seal(rel,plain),TYPES.get(path.suffix) or mimetypes.guess_type(rel)[0] or 'application/octet-stream']
     # Data files resolve only through the unlocked service worker.
-    for script in ('access.js','bridge.js','access-worker.js'):
-        if (gate/script).resolve()!=(target/script).resolve():shutil.copyfile(gate/script,target/script)
+    scripts_source=target if wrapped_route and not (gate/'interview-client.js').is_file() else gate
+    scripts=['access.js','bridge.js','access-worker.js']
+    if (scripts_source/'interview-client.js').is_file():scripts.append('interview-client.js')
+    for script in scripts:
+        if (scripts_source/script).resolve()!=(target/script).resolve():shutil.copyfile(scripts_source/script,target/script)
         keep.add(script)
+    if wrapped_route:
+        route_path.write_bytes(wrapped_route)
+        keep.update({'interview/index.html','interview/route.bin'})
     meta={'salt':base64.b64encode(salt).decode(),'iterations':ROUNDS,'index':seal('index',json.dumps(manifest,separators=(',',':')).encode())}
     (target/'access-config.json').write_text(json.dumps(meta),encoding='utf-8');keep.add('access-config.json')
     for path in target.rglob('*'):

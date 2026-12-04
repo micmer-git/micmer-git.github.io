@@ -12,12 +12,28 @@
     return;
   }
   async function connect() {
-    await navigator.serviceWorker.register(root + 'access-worker.js', {scope: root, updateViaCache:'none'});
+    const registration = await navigator.serviceWorker.register(root + 'access-worker.js', {scope: root, updateViaCache:'none'});
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) await new Promise((resolve,reject) => {
       const timer=setTimeout(()=>reject(new Error('worker')),10000);
       navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});
     });
+    if (location.pathname.startsWith(root + 'interview/')) {
+      const currentWorkerUnderstandsInterview = () => new Promise(resolve => {
+        const channel = new MessageChannel();
+        const finish = ready => {clearTimeout(timer);channel.port1.close();resolve(ready);};
+        const timer = setTimeout(() => finish(false), 200);
+        channel.port1.onmessage = event => finish(event.data === true);
+        navigator.serviceWorker.controller?.postMessage({type:'interview-version'}, [channel.port2]);
+      });
+      if (!await currentWorkerUnderstandsInterview()) {
+        await registration.update();
+        const until = Date.now() + 8000;
+        while (!await currentWorkerUnderstandsInterview()) {
+          if (Date.now() > until) throw new Error('worker');
+        }
+      }
+    }
     const r=await fetch(root+'access-config.json',{cache:'no-store'});
     if(!r.ok) throw new Error('network');
     return r.json();

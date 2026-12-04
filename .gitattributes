@@ -3,3 +3,4 @@
 
 *.aes256gcm binary
 /neural/vault/*.bin binary
+/neural/interview/route.bin binary
