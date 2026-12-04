@@ -1,4 +1,5 @@
 'use strict';
+importScripts('interview-client.js');
 const root=new URL('./',self.location.href);
 const sessions=new Map(),resumes=new Map();
 self.addEventListener('install',()=>self.skipWaiting());
@@ -10,7 +11,8 @@ function trusted(client) {
 }
 self.addEventListener('message',e=>{
   if(!trusted(e.source))return;
-  if(e.data?.type==='unlock'){
+  if(e.data?.type==='interview-version')e.ports[0]?.postMessage(true);
+  else if(e.data?.type==='unlock'){
     sessions.set(e.source.id,{aes:e.data.aes,paths:e.data.paths});
     e.ports[0]?.postMessage(true);
   }else if(e.data?.type==='lock')sessions.delete(e.source.id);
@@ -44,6 +46,7 @@ async function sessionFor(id) {
 async function serve(e,url,path) {
   const session=await sessionFor(e.clientId);
   if(!session)return new Response('Viewing password required.',{status:401,headers:{'Cache-Control':'no-store'}});
+  if(path.startsWith('interview/'))return serveInterview(e.request,path.slice('interview/'.length),session);
   const row=Object.hasOwn(session.paths,path) && session.paths[path];
   if(!row)return new Response('File unavailable.',{status:404});
   const bytes=await decode(session.aes,row[0],path);
@@ -67,8 +70,8 @@ self.addEventListener('fetch',e=>{
   if(url.origin!==root.origin || !url.pathname.startsWith(root.pathname) || !['HEAD','GET'].includes(e.request.method))return;
   let path=decodeURIComponent(url.pathname.slice(root.pathname.length));
   if(path==='' || path.endsWith('/'))path+='index.html';
-  if(path==='demo')return;
-  const publicNames=['access.js','bridge.js','access-worker.js','access-config.json',
+  if(path==='demo' || path==='interview')return;
+  const publicNames=['access.js','bridge.js','access-worker.js','access-config.json','interview-client.js',
     'assets/geist-latin.woff2','assets/geist-mono-latin.woff2','assets/Geist-OFL.txt',
     'assets/Geist-Mono-OFL.txt','assets/enginsoft-notice.txt'];
   if(publicNames.includes(path) || path.startsWith('vault/') || path.startsWith('vendor/'))return;
