@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>micmer · videos</title>
+<style>
+  :root { --bg: #14161a; --fg: #f2f0ea; --mute: #9a9a92; --acc: #f0c419; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         display: grid; place-items: center; min-height: 100dvh; padding: 16px; text-wrap: pretty; }
+  form { width: min(100%, 360px); }
+  h1 { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); margin: 0 0 24px; font-weight: 600; }
+  label { display: block; font-size: 14px; color: var(--mute); margin-bottom: 8px; }
+  input { width: 100%; font: inherit; padding: 12px 18px; border-radius: 999px; border: 1px solid #3a3d44; background: #1e2126; color: var(--fg); }
+  input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  button { margin-top: 16px; font: inherit; background: none; border: 0; color: var(--acc); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 4px 0; }
+  button:active { opacity: .7; }
+  button:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: 4px; }
+  p.err { color: #e8826d; font-size: 14px; min-height: 1.5em; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <h1>micmer · videos</h1>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autofocus required>
+  <button type="submit">Enter</button>
+  <p class="err" id="err" aria-live="polite"></p>
+</form>
+<script>
+  const BASE = "https://micmer-videos.micmer-recastello.workers.dev";
+  async function go(pw) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 20);
+    location.href = BASE + "/v/" + hex + "/";
+  }
+  document.getElementById("f").addEventListener("submit", e => {
+    e.preventDefault();
+    const pw = document.getElementById("pw").value.trim();
+    if (!pw) return;
+    document.getElementById("err").textContent = "";
+    go(pw);
+  });
+</script>
+</body>
+</html>
