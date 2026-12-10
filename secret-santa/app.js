@@ -25,12 +25,43 @@ let me = null, mapStats = null, homeError = '', mapError = '', geoError = false,
 let draft = {}, toastTimer, returnFocus, selectedRoute='';
 try { draft = JSON.parse(sessionStorage.getItem(draftKey) || '{}') || {}; } catch {}
 let token='', joined=false;
-try { token=localStorage.getItem(deviceKey) || ''; joined=localStorage.getItem(joinedKey)==='yes'; } catch {}
-function ensureDevice() {
-  if (!token) token = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2,'0')).join('');
-  try { localStorage.setItem(deviceKey,token); }
-  catch { throw Error('Per ritrovare il tuo albero su questo telefono, abilita lo spazio di archiviazione del browser.'); }
+function readIdentity() {
+  const saved = localStorage.getItem(deviceKey) || '';
+  if (saved !== token) {token=saved;me=null;homeError='';}
+  joined = Boolean(token) && localStorage.getItem(joinedKey)==='yes';
+}
+try { readIdentity(); } catch {}
+function claimDevice() {
+  readIdentity();
+  if (!token) {
+    token=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    localStorage.setItem(deviceKey,token);
+  }
   return token;
+}
+// Older browsers serialize read/write transactions across tabs, even without Web Locks.
+function claimWithIndexedDB() {
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(deviceKey,1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('lock');
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>{
+      const db=request.result, tx=db.transaction('lock','readwrite');
+      let claimed;
+      tx.objectStore('lock').get('claim').onsuccess=()=>{
+        try {claimed=claimDevice();} catch {tx.abort();}
+      };
+      tx.oncomplete=()=>{db.close();resolve(claimed);};
+      tx.onabort=()=>{db.close();reject(tx.error);};
+    };
+  });
+}
+async function ensureDevice() {
+  try {
+    readIdentity();
+    if (token) return token;
+    return await (navigator.locks ? navigator.locks.request(deviceKey,claimDevice) : claimWithIndexedDB());
+  } catch { throw Error('Per ritrovare il tuo albero su questo telefono, abilita lo spazio di archiviazione del browser.'); }
 }
 const fold = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('it').trim();
 const cityIndex = cities.map(city => ({city,text:fold(city.name)}));
@@ -124,11 +155,19 @@ function render(force=false) {
 }
 async function pullMe() {
   if (!token || checking || pending || (me?.received?.opened && me.sent?.status === 'delivered')) return;
+  const requestedToken=token;
   checking=true;
   try {
     const latest=await api('me');
-    if (!pending) { me=latest; joined=true; homeError=''; try {localStorage.setItem(joinedKey,'yes');} catch {} }
+    if (requestedToken===token && !pending) {
+      me=latest;joined=true;homeError='';
+      try {localStorage.setItem(joinedKey,'yes');} catch {}
+      if (sheet.open && sheet.querySelector('#join-form')) {
+        if (me.sent) closeSheet(); else craftSheet();
+      }
+    }
   } catch(e) {
+    if(requestedToken!==token) return;
     if(e.status===401 && !joined) homeError='';
     else homeError=e.message;
   } finally {checking=false; render();}
@@ -217,8 +256,9 @@ function joinSheet() {
     }
     const stop=working(form,'Preparo la cartolina…');fail('');
     try {
-      const result=await api('join',{name:form.elements.namedItem('name').value.trim(),city:selected.id,token:ensureDevice()});
-      token=result.token || token;joined=true;localStorage.setItem(deviceKey,token);localStorage.setItem(joinedKey,'yes');
+      const deviceToken=await ensureDevice();
+      const result=await api('join',{name:form.elements.namedItem('name').value.trim(),city:selected.id,token:deviceToken});
+      joined=true;localStorage.setItem(joinedKey,'yes');
       me=result.name ? result : await api('me');homeError='';stop();render();if(me.sent) {closeSheet();toast('Ecco il tuo albero.');} else craftSheet();
     } catch(e) {stop();fail(e.message);}
   });
@@ -294,6 +334,11 @@ document.addEventListener('click',event=>{
   else if(action==='refresh'){pullOutline();pullMe();pullMap();}
 });
 window.addEventListener('hashchange',()=>{if(sheet.open)closeSheet();render();window.scrollTo(0,0);if(route()==='mappa')pullMap();});
+window.addEventListener('storage',event=>{
+  if (event.storageArea!==localStorage || (event.key!==deviceKey && event.key!==joinedKey && event.key!==null)) return;
+  readIdentity();render();
+  if (joined) pullMe();
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pullMe();pullMap();}});
 window.addEventListener('online',()=>{pullMe();pullMap();});
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
