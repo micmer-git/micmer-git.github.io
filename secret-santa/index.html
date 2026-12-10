@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="description" content="Inventa un regalo, affidalo alla posta e scopri la sorpresa che ti aspetta sotto l’albero. Il Secret Santa di tutta Italia.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Posta di Natale — Il Secret Santa italiano">
+  <meta property="og:description" content="Un regalo inventato da te, una destinazione a sorpresa. Ci vediamo sotto l’albero.">
+  <meta property="og:image" content="https://micmer-git.github.io/secret-santa/assets/cartolina.jpg">
+  <meta name="api-base" content="https://micmer-secret-santa.micmer-recastello.workers.dev">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:url" content="https://micmer-git.github.io/secret-santa/">
+  <link rel="canonical" href="https://micmer-git.github.io/secret-santa/">
+  <link rel="icon" type="image/svg+xml" href="./assets/marchio.svg">
+  <link rel="preload" href="./assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./app.css">
+  <title>Posta di Natale — Il Secret Santa italiano</title>
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a href="#albero" class="brand" aria-label="Posta di Natale, l’albero"><img src="./assets/marchio.svg" width="38" height="42" alt=""><span>Posta di Natale</span></a>
+      <nav aria-label="Navigazione principale" class="nav"><a href="#albero" data-nav="albero">Il mio albero</a><a href="#mappa" data-nav="mappa">Mappa dei regali</a></nav>
+      <button class="share" type="button" data-action="share"><span data-icon="share"></span><span>Invita <span class="long">un amico</span></span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class="shell" aria-busy="true"><div class="loading">Sto preparando la cartolina…</div></main>
+  <footer class="footer"><span class="footer-brand"><img src="./assets/marchio.svg" alt="" width="22" height="24"> Posta di Natale</span><span>Natale 2026 <b aria-hidden="true">✦</b> Italia</span></footer>
+  <dialog id="sheet" aria-labelledby="dialog-title"><div id="sheet-body"></div></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
