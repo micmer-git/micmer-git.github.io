@@ -1,6 +1,6 @@
 # Efrem Garage
 
-Una collezione di famiglia, non un catalogo tecnico. Gira le auto trascinandole oppure usa le tre viste. La scena è stata modellata in Blender 4.3; i modelli web derivano da quella scena. Le ricostruzioni sono volutamente stilizzate. Le foto di riferimento non sono ripubblicate.
+Una collezione di famiglia, non un catalogo tecnico. Gira le auto trascinandole oppure usa le tre viste. La scena è stata modellata in Blender 4.3; i modelli web derivano da quella scena. Il viewport usa glTF compresso e rendering in tempo reale con Three.js: non richiede Blender. Il garage e la prima auto si caricano in parallelo; le altre auto soltanto quando selezionate. Le ricostruzioni sono volutamente stilizzate. Le foto di riferimento non sono ripubblicate.
 
 - **Escort RS Cosworth, anni ’90:** interpretazione della Cosworth bianca; la versione esatta non è documentata.
 - **Seconda Cosworth:** sagoma di studio provvisoria, senza attribuzione di modello, colore reale o anno.
