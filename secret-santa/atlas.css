@@ -1,0 +1,140 @@
+/* Rail atlas. Keep the route palette legible in grayscale through line patterns. */
+.world {
+  --rail: #315964;
+  --sea: #c1d8d6;
+  --ink: #263d40;
+  --route-weight: 1;
+  --foot: calc(58px + env(safe-area-inset-bottom));
+  background: var(--sea);
+  color: var(--ink);
+  isolation:isolate;
+}
+.world .viaduct {background-position:50% 51%}
+.world .viaduct h1 {
+  background:transparent;
+  transform:none;
+  top:5%;
+  left:5%;
+  padding:0;
+  font-size:clamp(42px,7.8dvh,85px);
+  font-style:italic;
+  letter-spacing:-.04em;
+  color:var(--red);
+  text-shadow:0 1px var(--paper);
+}
+.world .pan {bottom:var(--foot)}
+.world .pan:active {cursor:grabbing}
+.world .pan>div {padding:8px 0}
+.country g:not([role]) {cursor:inherit}
+.world .country .seas text {
+  font:italic 10px var(--serif);
+  fill:#3e6268;
+  text-anchor:middle;
+  letter-spacing:1.55px;
+  stroke:none;
+}
+.world .country .north {
+  font:600 8px var(--sans);
+  text-anchor:middle;
+  fill:#354c4c;
+  stroke:none;
+}
+.country [data-town] text {
+  font-size:8.8px;
+  pointer-events:bounding-box;
+  fill:#193639;
+  stroke:#f9f0d7;
+  stroke-linejoin:round;
+  stroke-width:2.6px;
+}
+.country .minor {display:none}
+.pan[data-zoomed="true"] .country [data-town] text {
+  display:block;
+  font-size:6.25px;
+  stroke-width:1.7px;
+}
+.country .station {
+  fill:var(--light);
+  stroke:#423930;
+  stroke-width:1.15;
+}
+.country .road {
+  stroke:var(--rail);
+  stroke-width:calc(1.45px * var(--route-weight));
+  stroke-dasharray:3 2;
+}
+.country .live .road {
+  stroke:var(--red);
+  stroke-width:calc(2.6px * var(--route-weight));
+  stroke-dasharray:none;
+}
+.country .hit {stroke-width:14px}
+.country [role="button"]:focus-visible {outline:none}
+.country [role="button"]:is(:focus-visible,.chosen) .road {
+  stroke-width:calc(3px * var(--route-weight));
+  stroke-linecap:round;
+  stroke:#113940;
+}
+.country [role="button"].live:is(:focus-visible,.chosen) .road {stroke:var(--red)}
+.country [role="button"]:is(:focus-visible,.chosen) .station {
+  stroke:var(--light);
+  fill:var(--red);
+  stroke-width:1.2;
+  r:4.7;
+}
+@media (hover:hover) {
+  .country [data-trip]:hover .road {stroke-width:3}
+  .country [data-town]:hover .station {r:4.7;fill:#d99267}
+  .world .legend button:hover, .world .zoom button:hover {color:var(--red)}
+}
+.world .zoom {
+  display:flex;
+  flex-direction:column;
+  bottom:calc(var(--foot) + 10px);
+  right:12px;
+  border-color:#4b6061;
+  background:var(--paper);
+}
+.world .zoom button {font-size:20px;line-height:1;width:42px;height:42px}
+.world .legend {
+  min-height:var(--foot);
+  padding:0 6px env(safe-area-inset-bottom);
+  border-color:#526261;
+  justify-content:center;
+  gap:clamp(14px,7vw,80px);
+  letter-spacing:-.02em;
+  font-size:clamp(11px,3.2vw,14px);
+}
+.world .legend button:before {border-color:var(--rail);width:20px}
+.world .legend button[aria-pressed=false] {color:var(--muted)}
+.world .legend .count:before {width:20px}
+.world .detail {
+  bottom:var(--foot);
+  padding:18px 5%;
+  border-color:#526261;
+  border-bottom:0;
+  animation:unfold .25s ease-out;
+}
+.world .detail small {display:block;margin-bottom:4px}
+.world .detail h2 {font-size:clamp(30px,8.5vw,41px);text-wrap:balance;overflow-wrap:anywhere}
+.world .detail .line {border-top:1px dashed var(--line);font-size:14px}
+.world .detail .line:first-of-type {margin-top:16px}
+.world .map-placeholder,.world .pan>div>button {
+  display:block;
+  margin:12vh auto 0;
+  padding:12px 24px;
+  text-align:center;
+  font:italic 26px var(--serif);
+}
+.world .pan>div>button {background:var(--paper);border:1px solid}
+@media (min-aspect-ratio:1/1) and (min-width:710px) {
+  .world .viaduct h1 {left:12%;top:9%;font-size:clamp(90px,9vw,165px)}
+  .world .viaduct {background-position:53% center}
+  .world .detail {padding:19px 24px;width:min(460px,68%);border-right:1px solid}
+  .world .pan>div {padding:2vh 0}
+  .world .zoom {right:22px;bottom:calc(var(--foot) + 22px)}
+}
+@media (max-width:355px) {
+  .world .legend {gap:10px}
+  .world .legend button:before,.world .legend .count:before {width:14px}
+}

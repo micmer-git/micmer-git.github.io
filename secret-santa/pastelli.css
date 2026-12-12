@@ -1,0 +1,94 @@
+/* Pennarelli su un foglio da disegno */
+:root{--pine:#161422;--paper:#fffdf6;--light:#fff;--red:#153bd3;--line:#949198;--muted:#4b505b;--accent:#ce2310}
+body::before{opacity:.04}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.marker{display:block;width:100%;height:auto;overflow:visible}
+.top{border:0;padding-inline:5%}
+.top strong{width:min(44vw,260px);transform:rotate(-2deg)}
+.top strong:before{display:none}
+.top a,.top button{font-weight:650}
+.top [data-action=food]{color:var(--red)}
+.picture{background:white}
+.picture img{object-position:61% 57%}
+.weather{inset:10% 23% 60%}
+.parcel{inset:46% 5% 3% 15%}
+.ticket{border:none;background:var(--paper)}
+.ticket-title{width:100%;margin-bottom:min(10vh,100px)}
+.ticket-title .marker:first-of-type{transform:rotate(-6deg);width:80%;margin:0 auto 5%}
+.ticket-title .marker:last-child{transform:rotate(3deg)}
+.label{font:650 16px var(--sans);letter-spacing:-.025em;min-height:43px}
+.label:before,.label:after{width:32px;height:10px;border:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 13'%3E%3Cpath d='M2 9l28-6-21 7 31-4' fill='none' stroke='%23fa3314' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+.label:after{transform:scaleX(-1)}
+.primary{color:white;background:#103edd;box-shadow:none;border-radius:4px 8px 6px 3px/9px 3px 4px 8px;position:relative;isolation:isolate;font-size:17px;font-weight:700}
+.primary:before{content:'';position:absolute;inset:3px -3px -1px 3px;z-index:-1;border:2px solid currentColor;opacity:.34;transform:rotate(-.8deg);border-radius:8px 4px 10px 6px;pointer-events:none}
+.primary:hover{background:#131326}
+.private,.quiet,.retry{font-weight:600}
+.sheet-inner>.kicker,.binding .kicker,.letter .kicker,.world .detail small{font-weight:750;color:#ad220c;letter-spacing:1.35px}
+.sheet-inner h2 .marker{width:90%;max-width:330px;transform:rotate(-1.5deg)}
+.sheet-inner .binding h2 .marker{max-width:490px}
+h2:not(:has(.marker)),.enclosure h3,.sheet-inner h2:not(:has(.marker)){font:700 clamp(25px,6.6vw,40px)/1.07 var(--sans);letter-spacing:-.05em}
+.field input,.field textarea,.share-url{border:1.5px solid var(--pine);border-radius:6px 5px 9px 3px/5px 9px 3px 6px}
+.writing #message{font:500 17px/1.35 var(--sans)}
+.volumes{border-block:2px solid var(--pine)}
+.volumes button[data-volume=custom],.add{font:700 16px var(--sans);color:var(--red)}
+.volumes button[data-volume=custom]{transform:rotate(3deg)}
+.volumes button[aria-pressed=true]{box-shadow:inset 0 -4px}
+.filter select{border:1.5px solid var(--pine);border-radius:6px;color:var(--pine)}
+.nearby{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;line-height:1.2;gap:14px;padding-block:4px;border-bottom:1px dotted var(--line)}
+.nearby .gps{flex-shrink:0;text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.specimen{font-weight:700;gap:5px}
+.specimen small,.mounted small{color:#1137b8;font-weight:750;font-size:10px;letter-spacing:.7px;line-height:1.25}
+.spread{gap:26px 15px}
+.specimen:nth-child(n) .perforation,.mounted:nth-child(n) .perforation{background:none;mask:none;padding:0}
+.perforation:before{display:none}
+.specimen:nth-child(3n+2) .print{transform:rotate(-4deg)}
+.specimen:nth-child(4n) .print{transform:rotate(3deg)}
+@media(hover:hover) and (pointer:fine){.specimen:hover .perforation{transform:rotate(-4deg) scale(1.08)}}
+.mounted{grid-template-columns:34% minmax(0,1fr);gap:0 6%;border-color:#777}
+.mounted h3{font:750 clamp(20px,4vw,27px)/1.05 var(--sans);letter-spacing:-.04em;margin-block:5px 8px}
+.mounted p{font-size:14px;line-height:1.38;color:#292638}
+.cooking{grid-column:1/-1;text-align:left;background:#fff2a1;margin-top:8px;border-radius:2px 6px 4px 3px;color:var(--pine)}
+.cooking summary{min-height:46px;font-size:15px;font-weight:750;padding:12px 14px;cursor:pointer}
+.cooking>div{padding:10px 16px 21px}
+.cooking h4,.description h3{margin:0 0 6px;font-size:23px;letter-spacing:-.04em;line-height:1.1}
+.cooking .home-version{font-size:13px}
+.cooking h5{font-size:15px;margin:18px 0 6px;color:#0c34b8}
+.cooking p,.cooking li{font-size:16px;line-height:1.45}
+.cooking ol{margin:0;padding-left:1.3em}
+.cooking li{margin-top:7px}
+.cooking li::marker{font-weight:800}
+.description{grid-column:1/-1;max-width:560px;font-size:16px}
+.world{--sea:#bcecff;--rail:#2144c6;--ink:#13152b}
+.world .viaduct h1{width:min(32%,165px);background:var(--paper);padding:4px 7px;transform:rotate(-4deg);left:5%;top:12%;color:var(--pine)}
+.world .viaduct{background-position:50% 40%}
+.world .live .road{stroke:#d92113}
+.world .count:before{border-color:#d92113}
+.world .country .seas text{font:600 8px var(--sans);fill:#2254ac;letter-spacing:1px}
+.world .detail h2{font-size:clamp(23px,6vw,35px)}
+@media(max-width:600px){
+ .spread{gap:22px 12px;margin-top:10px}
+ .specimen small{font-size:9px}
+ .binding h2 .marker{margin-top:19px}
+ .mounted .quiet{font-size:13px;margin:0 10px 0 0}
+ .sheet-inner{padding:21px 5.2% max(25px,env(safe-area-inset-bottom))}
+}
+@media(min-width:710px) and (min-aspect-ratio:1/1){
+ .picture img{object-position:52% 62%}
+ .world .viaduct h1{width:64%;top:10%}
+ .weather{inset:8% 30% 62%}
+ .ticket{padding-inline:9%}
+ .label{font-size:clamp(16px,1.4vw,23px)}
+}
+@media(min-width:850px){
+ .sheet-inner:has(#craft-form)>h2 .marker{max-width:410px}
+ .collection:has(.mounted:only-of-type) .perforation{max-width:200px;margin-bottom:12px}
+ .collection:has(.cooking[open]) .mounted:only-of-type{display:grid;text-align:left}
+}
+@media(max-width:365px){.top{gap:7px}.top a,.top button{font-size:13px}.nearby{font-size:12px}.volumes button[data-volume=custom]{font-size:15px}}
+@media(max-height:680px){.ticket{padding-bottom:max(14px,env(safe-area-inset-bottom))}.ticket-title .marker{max-height:14vh}.ticket-title{margin-bottom:20px}}
+
+
+.spread{grid-auto-flow:row}
+.specimen{min-width:0}
+.specimen .perforation{min-width:0}
+@media(max-width:360px){.filter input{padding-right:0}.filter select{max-width:45%}}

@@ -1,23 +1,13 @@
-import {STYLES, treeSvg, parcelSvg} from './styles.js';
+import {handwriting} from './lettering.js';
+import {albumHeader,browse,findPrint,print,regionalStop,cooking} from './album.js';
 import {cities, nearestCity} from './cities.js';
-import {cityFor, italyMap, loadOutline, demos, routeName, enablePan} from './map-view.js';
+import {cityFor, italyMap, loadOutline, itineraries, routeName, enablePan} from './map-view.js';
 
+document.querySelector('.top strong').innerHTML=handwriting('POSTA DI NATALE','NATALE');
 export const apiBase = document.querySelector('meta[name="api-base"]')?.content || '';
 
-const icons = {
-  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8S10 2 6.8 3.8 7.5 8 12 8Zm0 0s2-6 5.2-4.2S16.5 8 12 8Z"/>',
-  send:'<path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/>',
-  share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v9h16v-9h-2"/>',
-  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>',
-  mail:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m4 7 8 6 8-6"/>',
-  pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
-  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
-  box:'<path d="m3 8 9-5 9 5-9 5-9-5Zm0 0v9l9 5 9-5V8M12 13v9m-4-16 9 5"/>',
-  stamp:'<path d="M3 4h3q1.5 2 3 0h3q1.5 2 3 0h3q1.5 2 3 0v3q-2 1.5 0 3v3q-2 1.5 0 3v3H3v-3q2-1.5 0-3v-3q2-1.5 0-3V4Z"/><path d="m8 14 4-7 4 7Zm4 0v2"/>',
-};
-const icon = (id,extra='') => `<svg class="i ${extra}" aria-hidden="true" viewBox="0 0 24 24">${icons[id] || ''}</svg>`;
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const styleName = n => STYLES[n]?.name || STYLES[0].name;
+
 const cityName = id => cityFor(id)?.name || 'una città italiana';
 const main = document.querySelector('#main'), sheet = document.querySelector('#sheet'), sheetBody = document.querySelector('#sheet-body');
 const deviceKey = 'posta-natale-2026-device', joinedKey = 'posta-natale-2026-joined', draftKey = 'posta-natale-2026-draft';
@@ -61,7 +51,7 @@ async function ensureDevice() {
     readIdentity();
     if (token) return token;
     return await (navigator.locks ? navigator.locks.request(deviceKey,claimDevice) : claimWithIndexedDB());
-  } catch { throw Error('Per ritrovare il tuo albero su questo telefono, abilita lo spazio di archiviazione del browser.'); }
+  } catch { throw Error('Abilita i dati del sito per ritrovare il tuo pacco.'); }
 }
 const fold = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('it').trim();
 const cityIndex = cities.map(city => ({city,text:fold(city.name)}));
@@ -89,168 +79,153 @@ async function api(path, body) {
   }
   return data;
 }
-function button(text,action,glyph='gift') {
-  return `<button type="button" class="primary" data-action="${action}">${icon(glyph)}${escapeText(text)}${icon('arrow','arrow')}</button>`;
+let pan, mapKey, homeKey, illustrated=true, trips=[];
+function mountHome() {
+  if(main.querySelector('.letter'))return;
+  const key=JSON.stringify([me?.sent,me?.received?.opened,homeError,joined]);
+  if(main.querySelector('.carriage') && key===homeKey)return;
+  homeKey=key;
+  const dispatch=me?.sent
+    ? '<p class="receipt">'+(me.sent.status==='delivered'?'Regalo consegnato':'In attesa di un destinatario')+'</p>'
+    : '<button class="primary compose" data-action="craft">Confeziona il tuo regalo</button>';
+  main.innerHTML=`<section class="carriage">
+    <div class="picture">
+      <img src="./assets/carriage.jpg" alt="Un pacco giallo sul sedile del treno. Dietro al vetro, due montagne disegnate col pennarello blu.">
+      <div class="weather" aria-hidden="true">${Array.from({length:32},(_,i)=>`<i style="left:${(i*53)%99}%;top:${(i*47)%85}%;animation-delay:-${i*0.73}s"></i>`).join('')}</div>
+      <button class="parcel" data-action="welcome" aria-label="Pacco di benvenuto"></button>
+    </div>
+    <div class="ticket">
+      <div class="ticket-title">${handwriting('POSTA')} ${handwriting('DI NATALE','NATALE')}</div>
+      <button class="label" data-action="welcome">Pacco di benvenuto</button>
+      ${me?.received?'<button class="private" data-action="gift">'+(me.received.opened?'Rileggi il tuo regalo':'Il tuo pacco personale')+'</button>':''}
+      ${homeError?'<button class="retry" data-action="refresh">Riprova il collegamento</button>':''}
+      ${dispatch}
+    </div>
+  </section>`;
 }
-function postcard() {
-  const tree = me?.treeStyle ?? 0;
-  const wrap = me ? me.received?.wrapStyle : 1;
-  const parcel = me?.received
-    ? `<button type="button" class="parcel-art parcel-button" data-action="gift" aria-label="Guarda il tuo pacco in stile ${escapeText(styleName(wrap))}">${parcelSvg(wrap)}</button>`
-    : wrap != null ? `<div class="parcel-art" aria-hidden="true">${parcelSvg(wrap)}</div>` : '';
-  return `<figure class="folio"><div class="postcard"><div class="scene" role="${me?.received ? 'group' : 'img'}" aria-label="Abete di Natale in stile ${escapeText(styleName(tree))} in un villaggio alpino innevato${wrap != null ? ', con un pacchetto in stile '+escapeText(styleName(wrap)) : ''}.">
-    <div class="tree-art" aria-hidden="true">${treeSvg(tree)}</div>${parcel}</div>
-    <figcaption class="caption"><span>Abete in stile ${escapeText(styleName(tree))}</span><span class="plate">${me ? 'Tavola' : 'Anteprima'} ${String(tree+1).padStart(2,'0')} / 25</span></figcaption></div></figure>`;
-}
-let scene, pan, lastHome='', mapKey='', showingDemo=true, trips=[], opening=false;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const welcomeKey='posta-natale-intro-v1';
-
-function mountHome(){
-  const gift=me?.received;
-  const key=JSON.stringify([me?.treeStyle,gift?.wrapStyle,gift?.opened,me?.sent?.status,homeError]);
-  if(main.querySelector('.studio') && lastHome===key)return;
-  lastHome=key;
-  scene?.destroy();scene=null;
-  const index=gift?.wrapStyle ?? -1;
-  const style=STYLES[Math.max(0,index)];
-  main.innerHTML=`<section class="studio"><h1>Posta <em>di Natale</em></h1>
-    <div class="stage" aria-hidden="true"><div class="flat">${parcelSvg(index<0?1:index)}</div></div>
-    <button class="inspect" data-action="${gift?'gift':'demo'}" aria-label="${gift?'Guarda il pacco':'Apri il regalo demo per Michele'}"></button>
-    <button class="tag" data-action="${gift?'gift':'demo'}">${gift ? (gift.opened?'Rivedi il regalo':'Il tuo pacco') : 'Demo · Per Michele'} <span>↗</span></button>
-    <div class="dock">${homeError?'<button class="retry" data-action="refresh">Riprova il collegamento</button>':''}
-    ${me?.sent ? button(gift?'Guarda il regalo':'Invita un amico',gift?'gift':'share') :
-      '<button class="slide" aria-label="Confeziona il tuo regalo"><span class="thumb">→</span><span class="slide-text">Confeziona il tuo regalo</span></button>'}</div></section>`;
-  const host=main.querySelector('.stage');
-  import('./parcel.bundle.js').then(({mountParcel})=>{
-    if(host.isConnected && !opening) scene=mountParcel(host,style,index);
-  }).catch(()=>host.classList.remove('ready'));
-  const slide=main.querySelector('.slide');
-  if(slide) wireSlide(slide);
-}
-
-function wireSlide(slide){
-  let start, distance=0, moved=false, complete=false;
-  function finish(){
-    if(complete)return;
-    complete=true;
-    slide.classList.add('done');
-    slide.querySelector('.thumb').textContent='✓';
-    setTimeout(()=>{
-      if(slide.isConnected && !sheet.open){
-        if(joined&&!me){pullMe();toast('Recupero il tuo albero. Riprova tra poco.');}
-        else craftSheet();
-      }
-      slide.classList.remove('done');slide.style.removeProperty('--dx');
-      slide.querySelector('.thumb').textContent='→'; complete=false;
-    },reduced.matches?0:280);
-  }
-  slide.onpointerdown=e=>{
-    if(complete || !e.isPrimary || e.button!==0)return;
-    start=e.clientX;distance=0;moved=false;
-    slide.setPointerCapture(e.pointerId);slide.classList.add('moving');
-  };
-  slide.onpointermove=e=>{
-    if(start===undefined || !e.isPrimary)return;
-    distance=Math.max(0,Math.min(slide.clientWidth-60,e.clientX-start));
-    if(Math.abs(e.clientX-start)>5)moved=true;
-    slide.style.setProperty('--dx',distance+'px');
-  };
-  slide.onpointerup=slide.onpointercancel=e=>{
-    if(start===undefined || !e.isPrimary)return;
-    start=undefined;slide.classList.remove('moving');
-    if(e.type==='pointerup' && distance>(slide.clientWidth-60)*.82)finish();
-    else slide.style.removeProperty('--dx');
-  };
-  slide.onclick=e=>{if(!moved || e.detail===0)finish();};
-  slide.onkeydown=e=>{if(e.key==='End'||e.key==='ArrowRight'){e.preventDefault();finish();}};
-}
-function story(kicker,title,body,controls=''){
-  modal('<article class="story">'+modalTitle(kicker,title)+body+'<div class="story-actions">'+controls+'</div></article>');
-}
-const linkButton=(label,action)=>`<button class="quiet" data-action="${action}">${label}</button>`;
-function welcome(second=false){
-  try{localStorage.setItem(welcomeKey,'seen');}catch{}
-  story('Posta di Natale · '+(second?'2':'1')+' / 2',second?'Segui il viaggio.':'Un regalo per caso.',
-    second ? '<p>In Italia puoi seguire le rotte tra comuni. Sotto il tuo albero scopri chi ti ha scritto. Il pacco si apre il 25 dicembre alle 8, ora italiana.</p>' :
-    '<p>Scorri la freccia o tocca il pulsante. Inventa un oggetto, aggiungi un biglietto e, se vuoi, una ricetta. L’IA lo illustrerà per una persona estratta a sorte.</p>',
-    second ? button('Inizia','close') : button('Avanti','next')+linkButton('Salta','close'));
+function welcome(){
+  if(main.querySelector('.letter'))return;
+  history.pushState({paper:'welcome'},'');
+  const picture=main.querySelector('.picture');
+  picture.hidden=true;
+  const card=document.createElement('article');
+  card.className='letter';
+  card.innerHTML=`<img src="./assets/letter.jpg" alt="Un pettirosso regge una busta gigante nel becco">
+    <div><button class="close" aria-label="Chiudi il biglietto" data-action="close">×</button>
+    <p class="kicker">Pacco di benvenuto · Per tutti</p>
+    <h2 tabindex="-1">Il posto è libero.</h2>
+    <p>Ti ho tenuto quello vicino al finestrino. Tra poco il treno curva e si vede tutta la valle. Buon Natale!</p></div>`;
+  picture.after(card);
+  main.querySelector('.label').hidden=true;
+  card.querySelector('h2').focus({preventScroll:true});
 }
 function info(){
-  if(route()==='mappa')return directory();
-  const status=me?.sent ? (me.sent.status==='delivered'?'Il tuo regalo è arrivato.':'Il tuo regalo aspetta un destinatario.') : 'Puoi spedire un solo regalo da questo browser.';
-  story('Natale 2026','Il tuo albero.',postcard()+'<p>'+status+'</p><p>Il 25 dicembre alle 08:00, ora italiana, puoi aprire il tuo pacco.</p>',
-    (me?.received?button('Il tuo pacco','gift'):'')+linkButton('Demo per Michele','demo')+linkButton('Rivedi la guida','guide')+linkButton('Invita','share'));
+  paperPage(`${pageTitle('Posta di Natale','Come si viaggia')}
+    <p>Scegli un oggetto o una specialità dall’album. Puoi anche inventare un regalo e farlo disegnare dall’IA. Ogni specialità include una ricetta di casa. Aggiungi un augurio e la posta sceglie a sorte chi lo riceverà.</p>
+    <p>In Sapori, cerca un paese o usa «Vicino a me». Le coordinate restano qui. Le distanze sono tra i centri dei comuni.</p>
+    <p>Il pacco sul sedile è per tutti. Il tuo arriva a parte e si apre il 25 dicembre alle 8, ora italiana.</p>
+    <p>Torna da questo browser. Sulla carta compaiono solo i comuni e il numero di pacchi. Gli itinerari illustrati sono di fantasia.</p>
+    <a class="quiet" href="./fonti.html">Fonti e ricette</a> <button class="quiet" data-action="share">Invita un amico</button>`);
 }
-function demo(){
-  story('Demo · Regalo di fantasia','Per Michele.', '<div class="sample">'+parcelSvg(1)+'</div><p>Una piccola prova da scartare. Non partecipa allo scambio.</p>',button('Scarta la demo','unwrap'));
-}
-function unwrap(){
-  if(opening)return;
-  opening=true;
-  const hero=main.querySelector('.stage');
-  const sample=sheet.querySelector('.sample');
-  const lift=!me?.received && scene && hero?.classList.contains('ready') && !reduced.matches;
-  if(lift){
-    sheet.close();scene.open();
-    hero.classList.add('opening');
-  } else sample.classList.add('opening');
-  const hash=location.hash;
-  setTimeout(()=>{
-    opening=false;
-    hero?.classList.remove('opening');scene?.reset();
-    if(hash!==location.hash || (!lift && (!sheet.open || !sample.isConnected)))return;
-    story('Demo · Biglietto di fantasia','Caro Michele,','<div class="illustration">✶</div><p>Ti regalo una stella tascabile. Nelle sere in cui il sentiero si fa buio, scuotila piano. Si accende al primo passo.</p><p><em>Buon Natale, dalla Luna</em></p>',button('Chiudi la demo','close'));
-  },reduced.matches?0:900);
-}
-
 function showTrip(item){
-  const city=item.closest('[data-town]')?.dataset.town;
-  if(city)return directory(city);
-  const trip=item.trip || trips[item.closest('[data-trip]')?.dataset.trip];
-  if(!trip)return;
-  story(trip.demo?'Demo · Scambio di fantasia':'Rotta dal vivo',escapeText(routeName(trip)),
-    trip.demo?'<p>Un viaggio immaginario tra due comuni. È escluso dai conteggi reali.</p>':'<p>Pacchi consegnati su questa rotta · '+trip.count+'</p>',
-    linkButton('Tutte le rotte','info')+linkButton('Torna in Italia','close'));
-}
-function directory(city){
-  const totals=mapStats ? 'Spediti '+mapStats.totalSent+' · Consegnati '+mapStats.totalDelivered : 'In collegamento…';
-  const towns=[...new Set(trips.flatMap(r=>[r.fromCity,r.toCity]))];
-  const chooser='<label class="field-label">Esplora un comune<select class="town-picker"><option value="">Tutta Italia</option>'+towns.map(id=>'<option value="'+id+'" '+(id===city?'selected':'')+'>'+escapeText(cityName(id))+'</option>').join('')+'</select></label>';
-  const list=trips.map((r,i)=>city && r.fromCity!==city && r.toCity!==city?'':`<button class="trip" data-trip="${i}">${escapeText(routeName(r))}<small>${r.demo?'Demo':'Dal vivo × '+r.count}</small></button>`).join('');
-  story('Italia · Dal vivo',city?escapeText(cityName(city)):'I viaggi dei regali.',
-    '<p>'+escapeText(mapError || totals)+'</p><p>La mappa si aggiorna ogni 20 secondi. Le tratte tratteggiate sono di fantasia.</p>'+chooser+'<div class="directory">'+list+'</div>',
-    linkButton('Rivedi la guida','guide')+'<a class="quiet" href="./fonti.html">Dati geografici</a>');
-  sheet.querySelector('.town-picker').onchange=e=>directory(e.target.value);
-  for(const item of sheet.querySelectorAll('[data-trip]')) item.trip=trips[item.dataset.trip];
+  const town=item.closest('[data-town]')?.dataset.town;
+  const route=trips[item.closest('[data-trip]')?.dataset.trip];
+  if(!town && !route)return;
+  pan.select(town, item.closest('[data-trip]')?.dataset.trip);
+  const detail=main.querySelector('.detail');
+  const caption=route ? (route.illustrated?'Itinerario illustrato':'Consegne reali · '+route.count) : 'Stazione';
+  const lines=town ? trips.map((r,i)=>[r,i]).filter(([r])=>r.fromCity===town || r.toCity===town) : [];
+  detail.innerHTML='<button data-action="dismiss" class="close" aria-label="Chiudi dettaglio">×</button><small>'+caption+'</small><h2 tabindex="-1">'+
+    escapeText(town?cityName(town):routeName(route))+'</h2>'+lines.map(([r,i])=>'<button class="line" data-trip="'+i+'">'+escapeText(routeName(r))+' · '+(r.illustrated?'Illustrato':'Reale')+'</button>').join('');
+  const regional=town && regionalStop(cityFor(town)?.province);
+  if(regional){
+    detail.querySelector('h2').insertAdjacentHTML('afterend',
+      `<button class="taste" data-action="food" data-local="${regional.id}" data-station="${town}">${print(regional)} Sapori · ${regional.region}</button>`);
+  }
+  detail.hidden=false;
+  detail.querySelector('h2').focus({preventScroll:true});
 }
 function mountMap(){
-  const next=JSON.stringify([mapStats,mapError,geoError,mapVersion,showingDemo]);
+  const next=JSON.stringify([mapStats,mapError,geoError,mapVersion,illustrated]);
   if(!main.querySelector('.world')){
-    scene?.destroy();scene=null;mapKey='';
-    main.innerHTML=`<section class="world"><h1>Italia</h1><div class="pan"><div></div></div>
-    <div class="zoom"><button data-action="plus" aria-label="Ingrandisci">+</button><button data-action="minus" aria-label="Riduci">−</button><button data-action="reset" aria-label="Ricentra">◎</button></div>
-    <div class="legend"><button data-action="info" class="count"></button><button data-action="toggle" class="demos">20 demo</button></div></section>`;
+    mapKey='';
+    main.innerHTML=`<section class="world"><div class="viaduct"><h1>${handwriting('ITALIA')}</h1></div>
+      <div class="pan"><div></div></div>
+      <div class="zoom"><button data-action="plus" aria-label="Ingrandisci">+</button><button data-action="minus" aria-label="Riduci">−</button><button data-action="reset" aria-label="Ricentra">◎</button></div>
+      <section class="detail" hidden></section>
+      <div class="legend"><button data-action="toggle"></button><span class="count"></span></div></section>`;
     pan=enablePan(main.querySelector('.pan'),showTrip);
   }
   if(mapKey===next)return;
   mapKey=next;
-  trips=[...(showingDemo?demos:[]),...(mapStats?.routes||[])];
-  main.querySelector('.pan div').innerHTML=geoError?'<button class="retry" data-action="refresh">Ricarica la carta</button>':italyMap(trips);
-  main.querySelector('.count').textContent=mapError?'Dati non disponibili':'Dal vivo · '+(mapStats?.totalDelivered??'…');
-  main.querySelector('.demos').setAttribute('aria-pressed',String(showingDemo));
+  main.querySelector('.detail').hidden=true;
+  trips=[...(illustrated?itineraries:[]),...(mapStats?.routes||[])];
+  main.querySelector('.pan div').innerHTML=geoError?'<button data-action="refresh">Ricarica la carta</button>':italyMap(trips);
+  const count=main.querySelector('.count');
+  count.textContent=mapError?'Dati non disponibili':mapStats?'Consegnati · '+mapStats.totalDelivered:'In collegamento…';
+  count.title=mapStats?'Spediti: '+mapStats.totalSent:'';
+  const toggle=main.querySelector('[data-action=toggle]');
+  toggle.textContent='Itinerari illustrati · '+itineraries.length;
+  toggle.setAttribute('aria-pressed',String(illustrated));
   pan.apply();
 }
 function render(){
   const map=route()==='mappa';
-  document.body.classList.toggle('on-map',map);
   if(map)mountMap();else mountHome();
   main.setAttribute('aria-busy','false');
   const nav=document.querySelector('#switch');
   nav.href=map?'#albero':'#mappa';
-  nav.textContent=map?'← Regalo':'Italia ↗';
+  nav.textContent=map?'Vagone':'Italia';
+  document.body.classList.toggle('on-map',map);
 }
-
+function restoreScene(){
+  if(!sheet.hidden){
+    sheet.hidden=true;sheet.onscroll=null;sheetBody.replaceChildren();
+    main.hidden=false;document.querySelector('.top').hidden=false;
+    (returnFocus?.isConnected ? returnFocus : main).focus({preventScroll:true});
+  }
+  if(main.querySelector('.letter')){
+    main.querySelector('.letter').remove();
+    main.querySelector('.picture').hidden=false;
+    main.querySelector('.label').hidden=false;
+    main.querySelector('.parcel').focus({preventScroll:true});
+  }
+}
+function paperPage(content){
+  if(sheet.hidden){
+    returnFocus=document.activeElement;
+    if(!history.state?.paper)history.pushState({paper:'sheet'},'');
+  }
+  sheet.onscroll=null;
+  sheetBody.innerHTML='<div class="sheet-inner"><button type="button" class="close" aria-label="Chiudi" data-action="close">×</button>'+content+'</div>';
+  main.hidden=true;document.querySelector('.top').hidden=true;sheet.hidden=false;
+  sheet.scrollTop=0;sheet.querySelector('#dialog-title').focus({preventScroll:true});
+}
+function closeSheet(){
+  if(pending)return;
+  if(history.state?.paper==='editor')history.go(-2);
+  else if(history.state?.paper)history.back();else restoreScene();
+}
+window.addEventListener('popstate',()=>{
+  if (!pending && !me?.sent && history.state?.paper==='sheet' && !sheet.hidden) {
+    if(sheet.querySelector('#join-form'))craftSheet();
+    else if(sheet.querySelector('#craft-form'))album(savedAlbum?.volume);
+    else craftSheet();
+    return;
+  }
+  restoreScene();render();
+  if(history.state?.paper)history.replaceState(null,'');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if (sheet.querySelector('input[type="search"]:focus')?.value)return;
+    if(!sheet.hidden || main.querySelector('.letter'))closeSheet();
+    else if(main.querySelector('.detail'))main.querySelector('.detail').hidden=true;
+  }
+  if(['Enter',' '].includes(e.key) && e.target.matches('svg [role=button]')){
+    e.preventDefault();showTrip(e.target);
+  }
+});
 async function pullMe() {
   if (!token || checking || pending || (me?.received?.opened && me.sent?.status === 'delivered')) return;
   const requestedToken=token;
@@ -260,7 +235,7 @@ async function pullMe() {
     if (requestedToken===token && !pending) {
       me=latest;joined=true;homeError='';
       try {localStorage.setItem(joinedKey,'yes');} catch {}
-      if (sheet.open && sheet.querySelector('#join-form')) {
+      if (!sheet.hidden && sheet.querySelector('#join-form')) {
         if (me.sent) closeSheet(); else craftSheet();
       }
     }
@@ -281,36 +256,28 @@ async function pullOutline() {
   catch {geoError=true;}
   render();
 }
-function modal(content,focusSelector='#dialog-title') {
-  if (!sheet.open) returnFocus=document.activeElement;
-  sheetBody.innerHTML=`<div class="sheet-inner"><button type="button" class="close" aria-label="Chiudi" data-action="close">${icon('close')}</button>${content}</div>`;
-  if (!sheet.open) sheet.showModal();
-  sheet.scrollTop=0; sheet.querySelector(focusSelector)?.focus({preventScroll:true});
-}
-const modalTitle = (eyebrow,title) => `<p class="kicker">${eyebrow}</p><h2 id="dialog-title" tabindex="-1">${title}</h2>`;
+const pageTitle = (eyebrow,title) => `<p class="kicker">${eyebrow}</p><h2 id="dialog-title" tabindex="-1">${title}</h2>`;
 const errorSlot='<p class="error" role="alert"></p>';
 function fail(message) {const el=sheet.querySelector('.error'); if(el) el.textContent=message;}
 function working(form,label) {
   pending=true;
+  const close=sheet.querySelector('.close');
   const submit=form.querySelector('button[type="submit"]'), previous=submit.textContent;
   submit.disabled=true;submit.textContent=label;
-  sheet.querySelector('.close').disabled=true;
-  return () => {pending=false;submit.disabled=false;submit.textContent=previous;const x=sheet.querySelector('.close');if(x)x.disabled=false;};
+  close.disabled=true;
+  return () => {pending=false;submit.disabled=false;submit.textContent=previous;close.disabled=false;};
 }
-function closeSheet() { if (!pending) sheet.close(); }
-sheet.addEventListener('cancel',e=>{if(pending)e.preventDefault();});
-sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet();}});
-sheet.addEventListener('close',()=>{(returnFocus?.isConnected ? returnFocus : main).focus({preventScroll:true});});
-
 function joinSheet() {
-  modal(`${modalTitle('Il mittente','La tua cartolina')}<p class="form-note">Per cominciare bastano un nome e una città. La persona che riceverà il regalo vedrà entrambi.</p>
+  paperPage(`${pageTitle('Il mittente',handwriting('DA CHI PARTE?','PARTE?'))}<p class="form-note">Chi riceve il pacco vedrà nome e comune.</p>
     <form class="form" id="join-form"><div class="field"><label for="sender-name">Il tuo nome</label><input id="sender-name" name="name" autocomplete="given-name" maxlength="40" placeholder="Anche un soprannome" required></div>
     <div class="field"><label for="city">Comune di partenza</label><input id="city" name="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-options" autocomplete="off" placeholder="Cerca il tuo comune" required>
     <ul class="suggestions" id="city-options" role="listbox" aria-label="Comuni trovati"></ul>
-    <button class="gps" type="button" id="gps">${icon('pin')} Usa la posizione</button><p class="field-info" id="geo-note" aria-live="polite">Il GPS serve solo a suggerirti il comune. Le coordinate restano sul telefono.</p></div>
-    <div class="form-foot"><p class="field-info">Questo browser custodisce il tuo albero. Torna qui per ritrovare il pacchetto.</p>
-    <button class="primary" type="submit">Continua ${icon('arrow')}</button></div>${errorSlot}</form>`);
+    <button class="gps" type="button" id="gps"> Usa la posizione</button><p class="field-info" id="geo-note" aria-live="polite">Le coordinate restano sul telefono.</p></div>
+    <div class="form-foot"><p class="field-info">Un invio a persona. Torna da questo browser per ritrovare il tuo pacco.</p>
+    <button class="primary" type="submit">Spedisci il regalo</button>
+    <button class="quiet" type="button" id="edit-draft">Rivedi il biglietto</button><p class="field-info" id="send-info" role="status"></p></div>${errorSlot}</form>`);
   const form=sheet.querySelector('form'), input=form.city, list=sheet.querySelector('#city-options'), geo=form.querySelector('#geo-note');
+  form.querySelector('#edit-draft').onclick=()=>{if(!pending)craftSheet();};
   let selected=null, matches=[], focused=-1;
   function display(listOpen) {
     list.innerHTML=listOpen ? matches.map((c,i)=>`<li id="opt-${i}" role="option" aria-selected="${i===focused}" data-n="${i}">${escapeText(c.name)} <span class="subtle">· ${escapeText(c.province)}</span></li>`).join('') : '';
@@ -357,52 +324,164 @@ function joinSheet() {
       const deviceToken=await ensureDevice();
       const result=await api('join',{name:form.elements.namedItem('name').value.trim(),city:selected.id,token:deviceToken});
       joined=true;localStorage.setItem(joinedKey,'yes');
-      me=result.name ? result : await api('me');homeError='';stop();render();if(me.sent) {closeSheet();toast('Ecco il tuo albero.');} else craftSheet();
+      me=result.name ? result : await api('me');homeError='';stop();render();if(sheet.hidden)return;if(me.sent) {closeSheet();toast('Pacco ritrovato.');} else await dispatch(form);
     } catch(e) {stop();fail(e.message);}
   });
 }
-function saveDraft(form) {
-  draft=Object.fromEntries(new FormData(form));try {sessionStorage.setItem(draftKey,JSON.stringify(draft));} catch {}
+const messages = [
+  'Ti auguro che il prossimo treno sia quello che aspettavi. Buon Natale!',
+  'Un regalo piccolo piccolo, per una giornata grandissima.',
+  'Non so dove arriverà questo pacco. Spero ti trovi col sorriso!',
+  'Che a tavola ci sia sempre posto per una persona in più.',
+  'Dal mio angolo d’Italia al tuo, con un abbraccio di Natale.'
+];
+let suggestion=0, savedAlbum;
+function persist() {
+  try {sessionStorage.setItem(draftKey,JSON.stringify(draft));} catch {}
 }
+function album(volume='objects') {
+  const readOnly=Boolean(me?.sent);
+  paperPage(albumHeader(volume,readOnly));
+  browse(sheetBody,volume,readOnly,(item,state)=>{
+    if(pending)return;
+    savedAlbum=state;
+    if (me?.sent) return;
+    if (!item) {
+      delete draft.objectId;
+      draft.custom=true;
+    } else if (item.region) {
+      draft.specialty=item.id;
+    } else {
+      draft.objectId=item.id;
+      draft.custom=false;
+    }
+    persist();
+    if(history.state?.paper==='sheet')history.pushState({paper:'editor',volume:state.volume},'');
+    craftSheet();
+  },savedAlbum,cityFor(me?.city));
+}
+
+function mounted(item, edit=false) {
+  const kind=item.region?'food':'objects';
+  return `<figure class="mounted" data-kind="${kind}">
+    <div class="perforation">${print(item)}</div>
+    <figcaption><small>${item.town || item.family}${item.region?' · '+item.region:''}</small>
+    <h3>${item.title || item.name}</h3>${item.caption?`<p>${item.caption}</p>`:''}
+    ${edit?`<button type="button" class="quiet" data-choose="${kind}">Cambia</button>
+    <button type="button" class="quiet" data-remove="${kind}">Rimuovi</button>`:''}</figcaption>
+    ${cooking(item)}
+  </figure>`;
+}
+
 function craftSheet() {
-  if(!me){joinSheet();return;}
-  if(me.sent){toast('Il tuo regalo è già partito.');return;}
-  modal(`${modalTitle('La bottega','Inventa un regalo.')}<p class="form-note">Descrivi un oggetto. L’IA lo illustrerà in uno dei 25 stili e la posta sceglierà per chi sarà.</p>
-    <form class="form" id="craft-form"><div class="field"><label for="craft">Che cosa vuoi creare?</label>
-    <textarea id="craft" name="craft" maxlength="600" required placeholder="Una tazza a forma di volpe con il manico di cannella…">${escapeText(draft.craft)}</textarea></div>
-    <div class="field"><label for="message">Il tuo biglietto</label><textarea id="message" name="message" maxlength="1200" required placeholder="Un pensiero per chi scarterà il regalo">${escapeText(draft.message)}</textarea></div>
-    <div class="field"><label for="recipe">Una ricetta <span class="subtle">(facoltativa)</span></label><textarea id="recipe" name="recipe" maxlength="2400" rows="2" placeholder="Ingredienti e passaggi della tua specialità">${escapeText(draft.recipe)}</textarea></div>
-    <div class="form-foot"><button class="primary" type="submit">${icon('send')} Crea e spedisci</button><p class="field-info" aria-live="polite" id="send-info">Un solo regalo per persona. Quando lo spedisci, il pacco viene sigillato.</p></div>${errorSlot}</form>`);
-  const form=sheet.querySelector('form');form.addEventListener('input',()=>saveDraft(form));
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();if(pending)return;saveDraft(form);
-    const stop=working(form,'L’illustratore sta lavorando…');fail('');
-    const info=form.querySelector('#send-info');info.textContent='Sto illustrando il tuo oggetto e preparando il pacco. Potrebbe volerci un minuto.';
-    try {
-      const result=await api('send',draft);me=result.name ? result : await api('me');draft={};try {sessionStorage.removeItem(draftKey);} catch {}
-      stop();closeSheet();render();pullMap();toast(me.sent?.status==='delivered' ? 'Il tuo regalo è stato consegnato!' : 'Regalo spedito! È in attesa di un destinatario.');
-    } catch(err){stop();info.textContent='Il testo è salvato in questa scheda.';fail(err.message);}
+  if(me?.sent){closeSheet();toast('Il tuo regalo è già partito.');return;}
+  const object=findPrint(draft.objectId), food=findPrint(draft.specialty);
+  const custom=!object && (draft.custom ?? !!draft.craft);
+  if(!object && !food && !custom)return album();
+  const customField=`<div class="field"><label for="craft">Cosa disegno?</label>
+    <textarea id="craft" name="craft" maxlength="600" required placeholder="Una tazza a forma di volpe con il manico di cannella…">${escapeText(draft.craft)}</textarea>
+    <p class="field-info">L’IA disegna l’oggetto. Evita nomi, indirizzi e recapiti.</p>
+    <button type="button" class="quiet" data-choose="objects">Scegli dall’album</button>
+    ${food?'<button type="button" class="quiet" data-remove="objects">Rimuovi</button>':''}</div>`;
+  paperPage(`${pageTitle('Posta di Natale · In partenza',handwriting('IL TUO REGALO','REGALO'))}
+    <form class="form" id="craft-form">
+      <div class="collection">
+      ${object?mounted(object,true):custom?customField:''}
+      ${food?mounted(food,true):''}
+      ${!food?'<button type="button" class="add" data-choose="food">+ Aggiungi una specialità</button>':''}
+      ${!object && !custom?'<button type="button" class="add" data-choose="objects">+ Aggiungi un oggetto</button>':''}
+      </div>
+      <div class="writing">
+      <div class="field"><label for="message">Il biglietto</label>
+      <textarea id="message" name="message" maxlength="1200" required placeholder="Scrivi un augurio o scegline uno qui sotto.">${escapeText(draft.message)}</textarea>
+      <button type="button" id="suggest" class="quiet">Suggeriscimi un augurio</button></div>
+      <details ${draft.recipe?'open':''}><summary>${food?'Aggiungi la tua variante':'Allega la tua ricetta'}</summary>
+      <div class="field"><label for="recipe">Ingredienti e passaggi</label><textarea id="recipe" name="recipe" maxlength="2400" rows="4">${escapeText(draft.recipe)}</textarea></div></details>
+      <div class="form-foot"><button class="primary" type="submit">${me?'Spedisci il regalo':'Continua'}</button>
+      <p class="field-info" aria-live="polite" id="send-info">Un invio a persona. Destinatario estratto a sorte.</p></div>${errorSlot}</div>
+    </form>`);
+  const form=sheet.querySelector('form');
+  const save = () => {Object.assign(draft,Object.fromEntries(new FormData(form))); persist();};
+  form.addEventListener('input',save);
+  form.addEventListener('click',e=>{
+    if(pending)return;
+    const {choose,remove}=e.target.dataset;
+    if(choose) {save();album(choose);}
+    if(remove) {
+      save();
+      if(remove==='food')delete draft.specialty;
+      else {delete draft.objectId;draft.custom=false;}
+      persist();craftSheet();
+    }
   });
+  const button=form.querySelector('#suggest');
+  const note=form.elements.message;
+  let proposed=messages.includes(note.value)?note.value:'';
+  function updateButton() {
+    button.hidden=!!note.value && note.value!==proposed;
+    button.textContent=note.value?'Prova un altro augurio':'Suggeriscimi un augurio';
+  }
+  note.addEventListener('input',updateButton);
+  updateButton();
+  button.onclick=()=>{
+    if(pending)return;
+    const previous=proposed;
+    do {proposed=messages[suggestion++%messages.length];} while(previous===proposed);
+    note.value=proposed;
+    button.textContent='Prova un altro augurio';
+    save();
+  };
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(pending)return;save();
+    if (!me) {
+      if (joined) {fail('Sto recuperando il tuo pacco. Riprova tra poco.');pullMe();return;}
+      if(history.state?.paper==='sheet')history.pushState({paper:'editor'},'');
+      joinSheet();
+    } else await dispatch(form);
+  });
+}
+
+async function dispatch(form) {
+  const {message,recipe,objectId,specialty}=draft;
+  const craft=!objectId && (draft.custom ?? !!draft.craft) ? draft.craft : undefined;
+  const stop=working(form,'In partenza…');fail('');
+  const info=form.querySelector('#send-info');
+  if(info)info.textContent=craft?'Disegno e verifica richiedono circa un minuto.':'Verifico il biglietto…';
+  form.inert=true;
+  try {
+    const result=await api('send',{message,recipe,objectId,specialty,craft});
+    me=result.name ? result : await api('me');
+    draft={};try {sessionStorage.removeItem(draftKey);} catch {}
+    stop();if(!sheet.hidden)closeSheet();render();pullMap();
+    if(route()==='mappa')toast('Il tuo regalo è partito!');
+  } catch(err){
+    form.inert=false;stop();
+    if(!sheet.hidden){
+      craftSheet();fail(err.message);sheet.querySelector('.error')?.scrollIntoView({block:'nearest'});
+    }else toast(err.message);
+  }
 }
 function giftSheet() {
   const gift=me?.received;if(!gift){toast('Il tuo pacchetto deve ancora arrivare.');return;}
   const sender=`Da ${escapeText(gift.fromName)} · ${escapeText(cityName(gift.fromCity))}`;
   if(gift.opened){
+    const object=findPrint(gift.objectId), food=findPrint(gift.specialty);
     const src=/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(gift.artwork || '') ? gift.artwork : '';
-    modal(`${modalTitle('Il pacco è aperto','Il tuo regalo.')}<p class="form-note">${sender}</p>
-    ${src ? `<img class="gift-img" alt="Illustrazione del regalo: ${escapeText(gift.craft)}" src="${src}"><p class="art-credit">${escapeText(styleName(gift.artStyle))}</p>` : ''}
-    <div class="enclosure"><h3>L’oggetto</h3><p>${escapeText(gift.craft)}</p></div>
+    paperPage(`${pageTitle('Il pacco è aperto','Il tuo regalo.')}<p class="form-note">${sender}</p>
+    ${src ? `<img class="gift-img" alt="Illustrazione del regalo: ${escapeText(gift.craft)}" src="${src}">` : ''}
+    ${object ? mounted(object) : (src || !food) ? `<div class="enclosure"><h3>L’oggetto</h3><p>${escapeText(gift.craft)}</p></div>` : ''}
+    ${food ? mounted(food) : ''}
     <div class="enclosure"><h3>Il biglietto</h3><p>${escapeText(gift.message)}</p></div>
-    ${gift.recipe ? `<div class="enclosure"><h3>La ricetta</h3><p>${escapeText(gift.recipe)}</p></div>` : ''}<button class="quiet" data-action="close">Torna all’albero</button>`);return;
+    ${gift.recipe ? `<div class="enclosure"><h3>${food?'La variante di chi ti scrive':'La ricetta'}</h3><p>${escapeText(gift.recipe)}</p></div>` : ''}<button class="quiet" data-action="close">Torna al vagone</button>`);return;
   }
   const date=new Date(me.revealAt), due=Date.now()>=date.getTime();
   const formatted=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(date);
-  const opener=`<form class="form" id="open-form">${due ? '' : '<div class="field"><label for="test-code">Codice di prova</label><input id="test-code" name="code" type="password" maxlength="100" required autocomplete="off"></div>'}<button type="submit" class="primary">${icon('gift')} Scarta il regalo</button>${errorSlot}</form>`;
-  modal(`${modalTitle('Sotto l’albero','Un pacco per te.')}<div class="seal-art" aria-hidden="true">${parcelSvg(gift.wrapStyle)}</div><p><strong>${sender}</strong></p><p class="form-note">Carta in stile ${escapeText(styleName(gift.wrapStyle))}. Apertura il ${escapeText(formatted)} (ora italiana).</p>
+  const opener=`<form class="form" id="open-form">${due ? '' : '<div class="field"><label for="test-code">Codice di prova</label><input id="test-code" name="code" type="password" maxlength="100" required autocomplete="off"></div>'}<button type="submit" class="primary"> Scarta il regalo</button>${errorSlot}</form>`;
+  paperPage(`${pageTitle('Posta personale','Un pacco per te.')}<div class="seal-art" aria-hidden="true"><img src="./assets/parcel.jpg" alt=""></div><p><strong>${sender}</strong></p><p class="form-note">Apertura il ${escapeText(formatted)} (ora italiana).</p>
     ${due ? opener : `<details class="test-code"><summary>Hai un codice di prova?</summary>${opener}</details>`}`);
   const form=sheet.querySelector('form');form.addEventListener('submit',async e=>{
     e.preventDefault();if(pending)return;const stop=working(form,'Apro il pacco…');fail('');
-    try{const result=await api('open',{code:form.elements.namedItem('code')?.value || ''});me=result.name?result:await api('me');stop();render();giftSheet();}
+    try{const result=await api('open',{code:form.elements.namedItem('code')?.value || ''});me=result.name?result:await api('me');stop();render();if(!sheet.hidden)giftSheet();}
     catch(e){stop();fail(e.message);}
   });
 }
@@ -414,30 +493,36 @@ async function shareInvite() {
   }
   try {await navigator.clipboard.writeText(url);toast('Link d’invito copiato. Mandalo a un amico!');}
   catch {
-    modal(`${modalTitle('Un invito','Passa la posta.')}<p class="form-note">Copia questo link e mandalo a chi vuoi invitare.</p><input class="share-url" aria-label="Link d’invito" value="${escapeText(url)}" readonly><button class="primary" type="button" data-action="select-link">Seleziona il link</button>`);
+    paperPage(`${pageTitle('Un invito','Passa la posta.')}<p class="form-note">Copia questo link e mandalo a chi vuoi invitare.</p><input class="share-url" aria-label="Link d’invito" value="${escapeText(url)}" readonly><button class="primary" type="button" data-action="select-link">Seleziona il link</button>`);
   }
 }
 document.addEventListener('click',event=>{
-  if(opening)return;
-  const item=event.target.closest('button[data-trip]');
-  if(item)return showTrip(item);
   const action=event.target.closest('[data-action]')?.dataset.action;
+  if(event.target.closest('button[data-trip]'))return showTrip(event.target);
+  if(pending)return;
   if(action==='info')info();
-  else if(action==='guide')welcome();
-  else if(action==='next')welcome(true);
-  else if(action==='demo')demo();
-  else if(action==='unwrap')unwrap();
+  else if(action==='welcome')welcome();
+  else if(action==='food'){
+    const local=findPrint(event.target.closest('button').dataset.local);
+    savedAlbum=local ? {volume:'food',filter:local.region,query:'',origin:cityFor(event.target.closest('button').dataset.station)} : undefined;
+    album('food');
+  }
+  else if(action==='craft'){
+    if(joined&&!me){pullMe();toast('Recupero il tuo pacco. Riprova tra poco.');}
+    else craftSheet();
+  }
+  else if(action==='dismiss'){main.querySelector('.detail').hidden=true;main.focus();}
   else if(action==='plus')pan.zoom(1.4);
   else if(action==='minus')pan.zoom(1/1.4);
   else if(action==='reset')pan.reset();
-  else if(action==='toggle'){showingDemo=!showingDemo;render();}
+  else if(action==='toggle'){illustrated=!illustrated;render();}
   else if(action==='gift') giftSheet();
   else if(action==='close')closeSheet();
   else if(action==='share')shareInvite();
   else if(action==='select-link'){const field=sheet.querySelector('.share-url');field.focus();field.select();}
   else if(action==='refresh'){pullOutline();pullMe();pullMap();}
 });
-window.addEventListener('hashchange',()=>{if(sheet.open)closeSheet();render();window.scrollTo(0,0);if(route()==='mappa')pullMap();});
+window.addEventListener('hashchange',()=>{restoreScene();render();window.scrollTo(0,0);if(route()==='mappa')pullMap();});
 window.addEventListener('storage',event=>{
   if (event.storageArea!==localStorage || (event.key!==deviceKey && event.key!==joinedKey && event.key!==null)) return;
   readIdentity();render();
@@ -445,8 +530,7 @@ window.addEventListener('storage',event=>{
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pullMe();pullMap();}});
 window.addEventListener('online',()=>{pullMe();pullMap();});
-for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
+
+if(history.state?.paper)history.replaceState(null,'');
 render();pullOutline();pullMe();pullMap();
 setInterval(()=>{if(!document.hidden){pullMe();pullMap();}},20000);
-
-try { if(!localStorage.getItem(welcomeKey)) welcome(); } catch { welcome(); }
