@@ -1,23 +1,23 @@
 food_id,name,kcal,share_pct,Faecalibacterium,Bacteroides,Prevotella,Bifidobacterium,Roseburia,Blautia,Ruminococcus,Eubacterium,Akkermansia,Lactobacillus
-pane_integrale,Pane integrale,266856,13.64,16.002,-3.478,16.888,16.115,12.411,8.455,10.183,9.888,14.387,16.364
-avena_fiocchi,Fiocchi d'avena,127858,6.53,7.51,-1.602,7.956,3.027,5.818,4.008,4.779,4.631,6.829,0.0
-lenticchie_secche,Lenticchie secche,118869,6.07,10.022,-2.733,10.022,5.163,7.897,4.556,6.378,6.378,7.593,0.0
-burro_arachidi_sgrassato,Burro di arachidi sgrassato in polvere,86769,4.43,3.811,-0.541,6.587,0.678,3.521,3.095,4.118,2.75,2.093,-1.552
-banana,Banana media,86429,4.42,5.244,-1.152,5.523,2.175,4.07,2.755,3.337,3.244,4.685,0.0
-uovo_intero,Uovo intero medio,84396,4.31,0.0,3.666,-3.45,0.0,0.0,0.863,0.0,0.0,0.0,0.0
-patate_dolci,Patate dolci,74495,3.81,5.015,-1.195,5.188,2.257,3.913,2.51,3.191,3.134,4.24,0.0
-yogurt_greco_0,Yogurt greco 0%,71054,3.63,0.0,3.086,-2.905,2.542,0.0,0.726,0.0,0.0,0.0,4.357
-pizza_base,Pizza rossa senza mozzarella (base),57120,2.92,2.202,-0.244,2.558,2.504,1.655,1.476,1.401,1.282,2.579,3.503
-marmellata_fragola,Marmellata di fragole,57088,2.92,0.111,0.624,2.264,-1.406,0.356,1.383,1.184,0.175,0.397,-1.021
-cioccolato_fondente_50,Cioccolato fondente 50%,47302,2.42,0.487,0.356,2.217,0.832,0.618,1.253,1.233,0.414,0.49,2.055
-avocado,Avocado,45568,2.33,3.426,-0.878,3.483,1.658,2.687,1.633,2.18,2.161,2.74,0.0
-pane_segale,Pane di segale scuro,41105,2.1,2.19,-0.423,2.364,2.27,1.687,1.227,1.394,1.336,2.104,2.521
-pizza_margherita,Pizza margherita intera,40112,2.05,1.446,-0.13,1.71,1.681,1.08,1.009,0.92,0.832,1.77,2.46
-gallette_farro,Gallette di farro,39398,2.01,0.54,0.241,1.963,-0.612,0.625,1.081,1.113,0.437,0.464,-0.705
-ceci_scatola,Ceci in scatola sgocciolati,38344,1.96,3.062,-0.812,3.086,1.534,2.408,1.423,1.949,1.941,2.379,0.0
-pasta_semola,Pasta di semola secca,30362,1.55,1.148,-0.12,1.34,0.227,0.861,0.778,0.73,0.666,1.362,0.0
-cornetto_crema,Cornetto/pasticcino con crema,30304,1.55,0.061,0.331,1.204,-0.745,0.191,0.735,0.63,0.094,0.211,-0.542
-torta_semplice,"Torta da forno (crostata, ciambella)",29532,1.51,0.063,0.321,1.176,-0.723,0.189,0.717,0.616,0.094,0.208,-0.528
-latte_intero,Latte intero,27166,1.39,0.0,1.18,-1.111,0.0,0.0,0.278,0.0,0.0,0.0,0.0
-riso_bianco,Riso bianco crudo,23436,1.2,0.754,-0.039,0.92,0.074,0.557,0.565,0.48,0.424,0.997,0.0
-cacao_100,Cacao amaro 100%,23123,1.18,1.95,-0.532,1.95,1.831,1.536,0.886,1.241,1.241,1.477,1.418
+pane_integrale,Pane integrale,266856,13.63,15.995,-3.477,16.881,16.108,12.405,8.451,10.179,9.884,14.381,16.357
+avena_fiocchi,Fiocchi d'avena,128053,6.54,7.518,-1.604,7.965,3.03,5.824,4.013,4.784,4.636,6.837,0.0
+lenticchie_secche,Lenticchie secche,118869,6.07,10.018,-2.732,10.018,5.161,7.893,4.554,6.375,6.375,7.59,0.0
+burro_arachidi_sgrassato,Burro di arachidi sgrassato in polvere,86866,4.44,3.814,-0.542,6.591,0.678,3.524,3.097,4.121,2.752,2.095,-1.553
+banana,Banana media,86643,4.43,5.255,-1.154,5.534,2.18,4.078,2.761,3.344,3.251,4.694,0.0
+uovo_intero,Uovo intero medio,84396,4.31,0.0,3.664,-3.449,0.0,0.0,0.862,0.0,0.0,0.0,0.0
+patate_dolci,Patate dolci,74495,3.81,5.013,-1.195,5.186,2.256,3.911,2.509,3.19,3.133,4.239,0.0
+yogurt_greco_0,Yogurt greco 0%,71172,3.64,0.0,3.09,-2.908,2.545,0.0,0.727,0.0,0.0,0.0,4.362
+pizza_base,Pizza rossa senza mozzarella (base),57120,2.92,2.201,-0.244,2.557,2.503,1.655,1.475,1.4,1.282,2.578,3.501
+marmellata_fragola,Marmellata di fragole,57088,2.92,0.111,0.624,2.263,-1.405,0.356,1.382,1.184,0.175,0.397,-1.021
+cioccolato_fondente_50,Cioccolato fondente 50%,47381,2.42,0.487,0.356,2.22,0.833,0.619,1.255,1.234,0.415,0.491,2.057
+avocado,Avocado,45568,2.33,3.424,-0.877,3.481,1.657,2.685,1.632,2.179,2.16,2.739,0.0
+pane_segale,Pane di segale scuro,41105,2.1,2.189,-0.423,2.363,2.269,1.686,1.227,1.393,1.335,2.103,2.519
+pizza_margherita,Pizza margherita intera,40112,2.05,1.445,-0.13,1.709,1.68,1.08,1.009,0.92,0.832,1.769,2.459
+gallette_farro,Gallette di farro,39467,2.02,0.541,0.241,1.965,-0.613,0.626,1.082,1.114,0.438,0.464,-0.706
+ceci_scatola,Ceci in scatola sgocciolati,38344,1.96,3.061,-0.812,3.084,1.533,2.407,1.422,1.948,1.94,2.378,0.0
+pasta_semola,Pasta di semola secca,30362,1.55,1.147,-0.12,1.34,0.227,0.861,0.778,0.73,0.666,1.361,0.0
+cornetto_crema,Cornetto/pasticcino con crema,30304,1.55,0.061,0.33,1.203,-0.744,0.191,0.734,0.63,0.094,0.211,-0.542
+torta_semplice,"Torta da forno (crostata, ciambella)",29532,1.51,0.063,0.321,1.175,-0.723,0.189,0.717,0.616,0.094,0.207,-0.528
+latte_intero,Latte intero,27204,1.39,0.0,1.181,-1.112,0.0,0.0,0.278,0.0,0.0,0.0,0.0
+riso_bianco,Riso bianco crudo,23436,1.2,0.753,-0.039,0.92,0.073,0.557,0.565,0.479,0.424,0.997,0.0
+cacao_100,Cacao amaro 100%,23157,1.18,1.952,-0.532,1.952,1.833,1.538,0.887,1.242,1.242,1.479,1.419
