@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#18172a" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6">
+  <title>Scatola tonda tutta infiocchettata</title>
+  <path fill="#ffde16" d="M16 74Q83 87 144 69L136 126C134 152 39 160 24 135Q21 129 16 74Z"/>
+  <path stroke="#ffae01" stroke-width="7" d="M25 92l5 34 3-32 10 42 1-40 12 41 1-39 11 41 9-39m23 32 9-38-1 37 10-42 2 34 14-41-6 34"/>
+  <path stroke="#1744da" stroke-width="5.6" d="M28 105q6 1 9 12l8-8 9 12 12-9m30-1 10 6 6-14 8 9 14-17M33 123q14 10 35 9m35-4 23-8"/>
+  <path stroke="#fff5c3" stroke-width="3.5" d="M57 140l15 2m37-4 14-6"/>
+  <path fill="#ffdb0b" d="M10 61Q73 51 149 53L149 72C141 102 28 111 11 81Z"/>
+  <path fill="#fff49c" d="M10 61C19 35 135 23 149 53C155 78 6 95 10 61Z"/>
+  <path stroke="#ffb509" stroke-width="5.6" d="M21 57l36-10-28 17 53-18-26 19 70-18-28 17 36-9m-105 32 21 4m57-4 28-10"/>
+  <path fill="#ff3520" d="M34 41L53 42L127 76L126 89L120 138L104 143L111 82Z"/>
+  <path fill="#ff3322" d="M94 37L119 40L68 79Q69 112 74 149L51 146L47 78Z"/>
+  <path fill="#ff4521" stroke-width="3.8" d="M74 53Q41 50 26 76L41 73L48 86Q48 72 76 63Q93 73 92 94L102 81L116 86Q106 59 82 53Z"/>
+  <path fill="#ff301c" d="M75 58C49 60 17 44 22 24C31 0 64 21 74 44C79 17 103 3 117 13C142 37 97 55 75 58Z"/>
+  <path stroke-width="4" d="M40 31l19 13-5-8m33 6q14-18 22-17l-3 9"/>
+  <path fill="#ff4320" d="M63 47C71 37 88 39 88 52C87 68 61 69 63 47Z"/>
+  <path stroke="#ff9378" stroke-width="3.5" d="M34 23q6-3 13 1m40 4 13-10m-31 33 4-4m-19 40 3 33m56-15 2-17"/>
+  <path d="M12 80q-2-9-2-17m138 11-9 10m-96 61 29 5m38-16 2-19M76 59q5 1 8-7" stroke-width="2.1"/>
+</svg>

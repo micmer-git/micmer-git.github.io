@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#18172a" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6">
+  <title>Cometa di carta gialla con stelle blu e un nastro rosso</title>
+  <path fill="#ffda1a" d="M66 58L32 29L55 16L74 35L81 8Q102 12 104 19L95 38L121 29L129 44L93 60C117 69 143 96 144 121Q145 145 121 148L46 151C13 151 10 126 21 103Q35 72 66 58Z"/>
+  <path stroke="#ffad00" stroke-width="7" d="M45 30l17 11-8-16 20 22 12-29-4 25 13-22m9 26 14-7M28 117l34-43-32 58 40-57-23 62 39-66-22 60 31-56-9 64 18-51 5 45 4-34 11 31 1-24 10 18M38 140l80-1"/>
+  <path stroke="#fff9dc" stroke-width="4.1" d="M31 107l11-18m10-6 10-11m30-53-5 12m41 94 4 9m-36 8 20-1"/>
+  <g stroke="#1746de" fill="#1746de" stroke-width="2.2">
+    <path d="M41 102l6 7 11-3-5 9 5 10-11-3-9 7 1-12-9-5 10-3Z"/>
+    <path d="M107 80l6 7 10-1-5 8 4 8-9-2-8 6 1-10-9-6 10-1Z"/>
+    <path d="M90 112l2 10 12 4-12 3-6 10-4-10-10-3 10-6 2-10Z"/>
+  </g>
+  <path d="M62 64Q34 79 26 97m110 14 9 16-2 10m-63-70-6 31m8-53 8-15m-21 19-9-13" stroke-width="2.4"/>
+  <path fill="#ff3720" d="M57 47Q80 49 98 45Q108 54 99 65Q83 70 58 65Q50 57 57 47Z"/>
+  <path fill="#ff4221" d="M79 55Q55 57 47 82L59 78L68 88Q68 70 83 65L86 56Q116 66 137 62L131 73L138 81Q105 80 79 62Z"/>
+  <path fill="#ff321f" d="M79 59C51 71 4 68 13 43C21 27 49 27 77 53Q111 10 134 16C159 24 141 53 86 59Z"/>
+  <path d="M72 54Q55 43 35 48L42 52M99 48Q113 33 128 33L123 38" stroke-width="3.7"/>
+  <path fill="#ff4721" d="M66 53Q72 44 84 45Q99 49 91 66Q85 73 71 67Q66 64 66 53Z"/>
+  <path d="M22 44q7-7 16-6m70-8 14-7m-50 34 5-6" stroke="#ff9981" stroke-width="3.4"/>
+  <path d="M85 66q10-2 9-12m-76 7q12 11 37 2m97-39-5 14-10 7" stroke-width="1.8"/>
+</svg>

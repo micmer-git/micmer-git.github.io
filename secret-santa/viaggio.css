@@ -1,0 +1,82 @@
+/* A short masthead, generous touch targets and small illustrations on warm paper. */
+.top{gap:clamp(7px,2.7vw,22px);padding-inline:4%}
+.top strong{width:auto;font-size:clamp(24px,6.6vw,32px);font-weight:400;transform:none;line-height:1.05}
+.top :is(a,button),.nearby .gps,.close,#install summary,.suggestions li{min-height:44px;min-width:44px}
+.top :is(a,button),body:not(.on-map) .top :is(a,button){font-size:14px;font-weight:600}
+.picture{margin:0 clamp(10px,3vw,24px);border:1.5px solid var(--pine);border-radius:8px 5px 11px 6px/6px 11px 5px 8px}
+.picture img{object-position:65% 62%}
+.ticket-title{font-size:clamp(40px,4.7vw,68px);line-height:1.02;margin-bottom:min(5vh,47px)}
+.ticket-title em{display:inline}
+.label{font-size:15px;min-height:44px}
+.primary,.form-foot .primary{font-size:16px;min-height:48px;max-width:340px;padding:11px 16px}
+.compose{width:auto;min-width:min(100%,264px);margin-top:8px}
+.letter .kicker,.sheet-inner>.kicker,.binding .kicker,.world .detail small,.mounted small,.specimen small{font-size:12px;line-height:1.3;letter-spacing:.01em;font-weight:650;text-transform:none}
+.sheet-inner h2:not(:has(.marker)),.letter h2:not(:has(.marker)),.journey h1{font:680 clamp(24px,6.2vw,32px)/1.1 var(--sans);letter-spacing:-.043em}
+.sheet-inner:before{max-height:125px}
+.binding h2{margin:8px 0 16px}
+.volumes{border-width:1px;gap:clamp(10px,3.8vw,40px)}
+.volumes button,.volumes button[data-volume=custom]{font:600 15px/1.2 var(--sans);transform:none}
+.volumes sup{font-size:11px;margin:0;color:var(--muted);align-self:center}
+.specimen{font-size:14px;letter-spacing:-.01em;line-height:1.22}
+.specimen small{font-weight:550}
+.spread{gap:21px 14px}
+.specimen .perforation{max-width:125px}
+.specimen:nth-child(n) .perforation,.mounted:nth-child(n) .perforation{background:#fff;border:1px solid #d5cfbf;border-radius:4% 2% 5% 3%/3% 6% 3% 4%;padding:2%}
+.mounted h3,.enclosure h3,.description h3{font:680 clamp(18px,4.2vw,23px)/1.14 var(--sans);letter-spacing:-.035em;overflow-wrap:anywhere}
+.mounted .perforation,.collection:has(.mounted:only-of-type) .perforation{max-width:152px}
+.cooking{background:#fff4b1}
+.cooking h4{font-size:18px}
+.cooking h5{font-size:14px;letter-spacing:0;text-transform:none}
+.source,.journey a,.journey-link{display:inline-flex;align-items:center;min-height:44px;gap:6px;color:#143abb;text-decoration:underline;text-underline-offset:4px;font-size:14px;font-weight:650}
+.source{font-size:13px;margin-right:12px}
+.mounted .source{display:flex;width:fit-content}
+#install:not(:empty){border-top:1px dotted var(--line);margin-top:12px}
+#install summary{cursor:pointer;padding:12px 0;font-weight:650;color:var(--red)}
+.world{display:block;--sea:#cfedff;--foot:calc(48px + env(safe-area-inset-bottom))}
+.atlas-title{position:absolute;z-index:1;pointer-events:none;top:3%;right:6%;color:#153bc0;font:italic 36px/1 var(--serif);transform:rotate(-4deg)}
+.world .pan{inset:0 0 var(--foot)}
+.world .legend{left:0;justify-content:center;min-height:var(--foot);font:500 14px/1.25 var(--sans)}
+.world .legend .count:before{display:none}
+.world .zoom{right:12px;bottom:calc(var(--foot) + 10px);box-shadow:none;border:1px solid #171327;border-radius:6px}
+.world .zoom button{height:44px;width:44px}
+.world .detail{left:0;width:min(460px,100%)}
+.world .country .seas text,.private-map .country .seas text{font:italic 11px var(--serif);fill:#2457a5;letter-spacing:.4px;text-anchor:middle;stroke:none}
+.country [data-town] text{font-size:9px;stroke:#fffdf6;fill:var(--pine)}
+.country .station{fill:#fffdf6;stroke:#153bbc;stroke-width:1.85}
+.country [role=button]{-webkit-tap-highlight-color:transparent}
+.country .live .road{stroke-linecap:round}
+.on-journey #main{overflow:auto}
+.journey{max-width:940px;padding:max(12px,env(safe-area-inset-top)) 5% max(15px,env(safe-area-inset-bottom));margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.log img{display:block;margin:4px 0 12px;width:105px;height:auto}
+.log h1,.log p{margin:0}
+.log nav{float:right}
+.log .distance{font-size:15px;margin-top:8px}
+.log ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px;list-style:none;padding:13px 0 0;margin:13px 0 0;border-top:1px dashed #a19988}
+.log li{font-size:16px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+.log li span{display:block;font-size:12px;font-weight:600;margin-bottom:3px}
+.log li span:before{content:'';display:inline-block;width:10px;height:10px;background:#163dbd;border-radius:50%;margin-right:5px}
+.log li+li span:before{background:#fb4120}
+.private-map{height:clamp(290px,55dvh,580px);border-radius:6px 12px 5px 8px;border:1.5px solid var(--pine);background:#cfedff;overflow:hidden;padding:7px}
+.private-map .flight{stroke:#d4210a;stroke-width:2.6px;stroke-dasharray:4 4;stroke-linecap:round;fill:none}
+@media(min-width:710px) and (min-aspect-ratio:1/1){
+ .picture{margin:24px 0 24px 24px}
+ .picture img{object-position:52% 64%}
+ .ticket{padding-inline:7%}
+ .journey{flex-direction:row;align-items:center;gap:7%}
+ .log{flex:1}
+ .log img{margin:35px 0 18px;width:136px}
+ .log nav{float:none}
+ .log ol{grid-template-columns:1fr}
+ .private-map{width:53%;height:min(78dvh,650px)}
+ .atlas-title{top:7%;right:12%;font-size:48px}
+}
+@media(max-width:365px){
+ .top{padding-inline:10px;gap:6px}
+ .top :is(a,button),body:not(.on-map) .top :is(a,button){font-size:13px}
+ .volumes{gap:9px}
+ .volumes button,.volumes button[data-volume=custom]{font-size:14px}
+ .specimen{font-size:13px}
+ .specimen small{font-size:11px}
+ .world .zoom{right:7px}
+}
+@media(max-height:650px){.carriage{grid-template-rows:minmax(210px,1fr) auto}.ticket{padding-block:3px 14px}.label{font-size:14px}.compose{margin-top:3px}}

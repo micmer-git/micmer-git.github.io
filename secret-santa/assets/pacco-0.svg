@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#18172a" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6">
+  <title>Pacchetto giallo a pois blu con il fiocco rosso</title>
+  <path fill="#fff595" d="M11 68Q22 61 46 55L102 43L147 60L151 127L121 145L23 148Z"/>
+  <path fill="#ffb521" d="M113 76L146 60Q152 96 151 127L121 145Z"/>
+  <path stroke="#ff8903" stroke-width="6" d="M122 91l2 36 4-49 5 41 4-49 5 43"/>
+  <path fill="#ffe022" d="M11 68L64 72L113 76Q119 102 121 145L23 148Q17 132 11 68Z"/>
+  <path stroke="#ffb300" stroke-width="6" d="M20 79l6 46-1-44 12 55-1-48 12 42-1-35m37-11 1 43 7-39 6 50 3-51 9 44"/>
+  <path stroke="#fffbea" stroke-width="3.3" d="M21 76l5 22m4 41 27-1m27-55 18 2m26-11 11-6M42 62l35-10"/>
+  <path fill="#1942d1" stroke="none" d="M29 91C27 81 42 79 42 90C43 98 29 99 29 91ZM43 115C43 104 56 105 55 114C56 124 43 124 43 115ZM28 133Q28 126 36 127Q43 128 41 135Q39 141 33 140Q28 139 28 133ZM91 94C90 84 106 83 105 94C105 102 92 103 91 94ZM101 129C99 119 113 118 114 128C114 137 101 138 101 129ZM81 113C81 101 95 104 95 113C95 122 82 122 81 113Z"/>
+  <path fill="#ed2d12" d="M38 58L60 53L131 68L138 134L126 141L119 72Z"/>
+  <path fill="#ff3820" d="M91 46L108 47L78 74Q83 113 87 145L64 147L58 72Z"/>
+  <path fill="#ff301d" d="M71 57Q16 58 16 32C15 9 42 9 53 24Q64 36 71 50Q74 25 86 13C109-9 135 23 104 42Q98 48 71 57Z"/>
+  <path stroke-width="3.6" d="M32 30Q40 30 55 47L36 42M84 41Q91 26 101 23L98 31"/>
+  <path fill="#ff4e21" d="M54 55Q58 40 77 44Q91 52 82 63Q60 71 54 55Z"/>
+  <path fill="#ff3020" stroke-width="3.6" d="M59 60Q44 69 44 89L34 82L25 88Q27 67 56 55M84 54Q103 60 108 81L99 75L91 79Q91 62 77 62"/>
+  <path stroke="#ff9e7b" stroke-width="3.3" d="M25 29Q31 20 41 24m43 2 7-9m-29 36 8-4m-4 34 3 35m8 15 1 7"/>
+  <path stroke-width="2.2" d="M10 72l9 71 39 5m63-51 3 43m-20-61 8-4 34-17M70 60q9 1 13-7M98 8q18 5 13 19"/>
+</svg>

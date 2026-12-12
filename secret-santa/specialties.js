@@ -1,3 +1,4 @@
+import {localRecipes} from './finds.js';
 import {recipes as first} from './recipes1.js';
 import {recipes as middle} from './recipes2.js';
 import {recipes as last} from './recipes3.js';
@@ -390,3 +391,12 @@ specialties.forEach((item,i)=>{
   const [town,province,portions,ingredients,steps,title] = recipes[i];
   Object.assign(item,{town,province,portions,ingredients,steps,title:title || item.name});
 });
+Object.assign(specialties.find(item=>item.id==='lombardia-16'),{
+  caption:'A Parre si cucivano in casa le scarpe di panno. Anche la pasta ripiena ne ha preso la forma. Nel ripieno di magro il formaggio di montagna ha lasciato spesso il posto al grana.',
+  tag:'Storia del piatto',source:'https://www.valseriana.eu/sapori/scarpinocc-di-parre/'
+});
+Object.assign(specialties.find(item=>item.id==='liguria-15'),{
+  caption:'Due gusci di nocciole e cacao, uniti dal cioccolato. La pasticceria Balzola racconta che a crearli fu Rinaldo, nel 1919. Qui puoi provarne una versione di casa.',
+  tag:'Storia del dolce',source:'https://www.bacidialassio.com/it/content/4-chi-siamo'
+});
+specialties.push(...localRecipes);

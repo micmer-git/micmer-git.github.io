@@ -1,3 +1,4 @@
+import {localObjects} from './finds.js';
 // Position is a permanent catalogue number. Add subjects at the end, never reorder.
 export const families = ['In cucina', 'Bottega', 'Bestiario', 'In viaggio', 'Sotto la neve'];
 export const subjects = [
@@ -74,7 +75,7 @@ export const objects = subjects.flatMap((subject, i) => stories.map((story, j) =
 // The curiosities are individual drawings. Preserve the earlier numbers on sent gifts.
 export const treasures = [
   ['Il cucù di terracotta','Matera','Soffi nella coda e canta il gallo. Il mio fa anche da sveglia, ma solo dopo le undici.'],
-  ['La vedovella','Milano','Un drago di ghisa verde sputa acqua fresca ai passanti. Secondo me ha il singhiozzo.'],
+  ['La vedovella','Milano','Piccola e verde, porta lo scudo di Milano. Dalla bocca del drago esce un filo d’acqua anche quando non beve nessuno. Secondo la tradizione è quel pianto continuo a darle il nome.'],
   ['Il cappello dei Balarì','Bagolino','Un prato di nastri e fili dorati da portare in testa a Carnevale.'],
   ['La lanterna dei pescatori','Camogli','Una lampara per leggere i fumetti alle acciughe.'],
   ['Il pumo sul balcone','Grottaglie','Un bocciolo di ceramica. Lo innaffio da tre anni e ancora niente.'],
@@ -98,5 +99,11 @@ export const treasures = [
   ['L’orcio coi riccioli','Deruta','È vestito di maiolica e si è messo in posa per il ritratto di famiglia.'],
   ['La ruota di bicicletta','Ferrara','Il cartoncino tra i raggi fa più rumore di un motorino.']
 ].map(([name,town,caption],i)=>({id:'chicca-'+(i+1),name,town,caption,family:'Cose d’Italia'}));
+Object.assign(treasures.find(item=>item.id==='chicca-2'), {
+  province:'MI',region:'Lombardia',tag:'Arredo urbano',
+  source:'https://dati.comune.milano.it/web/portale-del-dato/w/fontanelle-di-milano'
+});
 families.push('Cose d’Italia');
 objects.push(...treasures);
+families.push('Storie dei comuni');
+objects.push(...localObjects.map(item=>({...item,family:'Storie dei comuni'})));

@@ -22,20 +22,32 @@ export async function loadOutline() {
 }
 
 function project(lon, lat) { return [12 + (lon - 6.3) * 23, 12 + (47.4 - lat) * 31]; }
-const stops = [
-  '001272','010025','050026','048017','037006','027042','032006','022205','023091','016024',
-  '015146','092009','082053','087015','075035','072006','042002','054039','058091','063049'
-];
-export const itineraries = stops.map((fromCity,i) => ({
-  fromCity, toCity:stops[(i+1)%stops.length], illustrated:true
-}));
+const stops=['001272','015146','027042','037006','048017','058091','063049','072006','092009','082053'];
+export function deliveries(data) {
+  if(!Array.isArray(data?.routes) || !(data.totalDelivered>0))return [];
+  return data.routes.filter(r=>r && cityFor(r.fromCity) && cityFor(r.toCity) &&
+    Number.isSafeInteger(r.count) && r.count>0 && !r.illustrated);
+}
+export function journeyFor(person) {
+  if(person?.received?.opened!==true)return null;
+  const from=cityFor(person.received.fromCity), to=cityFor(person.city);
+  if(!from || !to)return {cities:[],km:null};
+  if(from===to)return {cities:[from],km:0};
+  return {cities:[from,to],km:Math.round(kmBetween(from,to))};
+}
+export function kmBetween(a,b) {
+  const rad=Math.PI/180;
+  const half=delta=>Math.sin(delta*rad/2)**2;
+  const h=half(a.lat-b.lat)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*half(a.lon-b.lon);
+  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+}
 export function routeName(route) {
   return cityFor(route.fromCity).name+' – '+cityFor(route.toCity).name;
 }
 
 // Labels follow the coastline, with abbreviated density at the national scale.
 const labels = {
-  Torino:[-5,0], Genova:[-5,3], Milano:[-4,-9], Venezia:[6,13], Trieste:[5,-4],
+  Torino:[-5,0], Genova:[-5,3], Milano:[5,3], Venezia:[6,13], Trieste:[5,-4],
   Firenze:[-2,15], Roma:[-5,3], Napoli:[-6,5], Bari:[6,-3], Cagliari:[-5,4],
   Palermo:[-6,8], Catania:[5,5], Bologna:[6,5], Ancona:[6,0], Trento:[-5,0]
 };
@@ -43,97 +55,101 @@ const escape = text => String(text).replace(/[&<>"]/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'
 })[c]);
 
-// Intaglio coastline, relief, sea titles and the small mail ferry are decorative.
-// All coordinates here are expressed in the projection used by the towns.
+// The coastline and each station share the same projection. Keep artwork separate from route geometry.
 function baseMap() {
-  const Alps = [[36,70],[45,62],[58,59],[82,51],[97,42],[114,37],[128,35],[143,42],[156,48]];
-  const hills = [[49,96],[96,108],[109,111],[151,118],[165,148],[178,165],[186,180],
-    [200,195],[222,210],[236,222],[240,249],[242,265],[72,225],[82,241],[192,314],[202,312]];
-  const waves = [[17,147],[11,241],[93,177],[100,213],[31,293],[110,318],[192,96],
-    [267,105],[289,158],[286,187],[297,228],[174,259],[98,273],[56,318],[222,361],[243,70]];
-  const motif = (id,points) => points.map(([x,y]) =>
-    '<use href="#'+id+'" transform="translate('+x+' '+y+')"/>').join('');
+  const repeat=(id,spots)=>spots.map(([x,y,r=0,k=1])=>
+    `<use href="#${id}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})"/>`).join('');
   return `<defs>
     <path id="land" d="${outline}" fill-rule="evenodd"/>
     <clipPath id="coast"><use href="#land"/></clipPath>
-    <pattern id="grid" width="46" height="62" patternUnits="userSpaceOnUse">
-      <path d="M0 62V0H46" fill="none" stroke="#718989" stroke-width=".55" opacity=".62"/>
-    </pattern>
-    <g id="peaks" stroke="#596f69" stroke-linejoin="round" stroke-width=".55">
-      <path d="M-10 3L-2 -6L1 -3L4 -9L11 3L3 1Z" fill="#ffffec"/>
-      <path d="M-10 3L-2 -6L-1 -2L-4 0M-3 3L4 -9L4 -4L2 -2L4 -2L3 1" fill="#12b653"/>
+    <g id="peaks" stroke="#1b337e" stroke-width="1.25">
+      <path d="M-15 6 -5 -10 -1 -4 5 -15 14 5Z" fill="#ffffec"/>
+      <path d="M-13 6 -9 -3 -5 -1 -3 -3 -1 -1 3 -6 6 -4 9 -7 14 5 -1 7Z" fill="#4a8bff"/>
+      <path d="M-9 5 -6 1M-4 5 -3 2M0 5 4 -2M5 4 7 0"/>
     </g>
-    <path id="ridge" d="M-5 3L-1 -2L1 0L3 -4L7 2" fill="#d2caaa" stroke="#858865" stroke-width=".6"/>
-    <path id="wave" d="M0 0q1 1 3 0q1 1 3 0q1 1 3 0m-5 3q1 1 3 0q1 1 3 0"
-      stroke="#698a8b" stroke-width=".55" fill="none"/>
-    <g id="packet" stroke="#452d30" stroke-width=".7" stroke-linejoin="round">
-      <path d="M-6 -4L0 -7L6 -4V3L0 6L-6 3Z" fill="#ebb97e"/>
-      <path d="M-6 -4L0 -1L6 -4V3L0 6V-1" fill="#d38d5c"/>
-      <path d="M-3 4V-2.5L3 -5.5M3 4V-2.5L-3 -5.5" stroke="#79273b" fill="none" stroke-width="1.5"/>
+    <g id="grove" stroke="#164e46" stroke-width="1">
+      <path d="M-6 4 -2 -5 1 4M-2 5 4 -8 9 4Z" fill="#18c17f"/>
+      <path d="M-3 6 -2 1M3 6 4 0M5 3 6 2"/>
+    </g>
+    <path id="wave" d="M0 0q3 2 5 -1q3 3 6 0q3 2 5 -1m-12 5 7 -1" stroke="#5498da" stroke-width="1.25" fill="none"/>
+    <g id="packet" stroke="#151634" stroke-width="1.1">
+      <path d="M-7 -4L0 -7L7 -4V4L0 6L-7 4Z" fill="#ffe321"/>
+      <path d="M-7 -4L0 -1L7 -4V4L0 6V-1" fill="#ffa61c"/>
+      <path d="M-3 4V-2.5L3 -5.5M3 4V-2.5L-3 -5.5" stroke="#fc301e" fill="none" stroke-width="2"/>
     </g>
   </defs>
-  <g aria-hidden="true" pointer-events="none">
-    <rect x="-500" y="-500" width="1300" height="1400" fill="url(#grid)"/>
-    ${motif('wave',waves)}
-    <g transform="translate(270 42)" stroke="#486766" stroke-width=".65" fill="none">
-      <circle r="13"/><circle r="15" stroke-dasharray=".65 2.295"/>
-      <path d="M-19 0H19M0 -21V19M-9 -9L9 9M9 -9L-9 9"/>
-      <path d="M0 -19L4 0L0 16L-4 0Z" fill="#fdf2d4"/>
-      <path d="M0 -19V0H-4ZM0 16V0H4Z" fill="#722638"/>
-      <text class="north" y="-24">N</text>
-    </g>
-    <g transform="translate(35 184)" stroke="#365456" stroke-width=".8" stroke-linejoin="round">
-      <path d="M-10 0V-5H-5V-10H1V-7H6V0" fill="#fff5da"/>
-      <path d="M-14 -1L14 -2L9 4H-10Z" fill="#ff3923"/>
-      <path d="M-6 -10H2M-8 -3H-6M-3 -3H-1M2 -3H4M10 -2V-12M10 -12L5 -10L10 -9"/>
-      <path d="M-19 4q4 -1 8 0t8 0t8 0t9 0M-24 7H-8M-5 7H2" fill="none"/>
-      <path d="M-3 -13q-4 -5 -11 -3t-10 -1" stroke="#fff9e6" stroke-width="2.4" fill="none"/>
+  <g aria-hidden="true" pointer-events="none" stroke-linejoin="round" stroke-linecap="round">
+    ${repeat('wave',[[18,123],[147,235],[96,184],[30,294],[115,332],[209,82],[277,122],[297,178],[219,348],[267,53],[279,279]])}
+    <g transform="translate(47 166) rotate(-5)" stroke="#192251" stroke-width="1.65" fill="none">
+      <path d="M-12 -1L-10 -10 -5 -9 -4 -16 2 -16 2 -9 10 -8 12 0" fill="#fffdf3"/>
+      <path d="M-19 -3Q-4 0 19 -4L13 6 -12 7Z" fill="#ff4525"/>
+      <path d="M-8 -5h2m4 0h2m5 -1h2M13 -3L13 -18 21 -15 13 -12" fill="#ffe121"/>
+      <path d="M-20 6q6 4 11 1t9 0t9 -1t11 0M-16 12l18 -1m5 0 8 -1" stroke="#2864c7"/>
+      <path d="M0 -21q-4 -5 -9 -3t-10 -2" stroke="#fffdf6" stroke-width="4"/>
     </g>
     <g class="seas">
-      <text transform="translate(235 138) rotate(39)">Mare Adriatico</text>
-      <text transform="translate(139 251) rotate(-24)">Mar Tirreno</text>
-      <text transform="translate(85 357) rotate(9)">Mediterraneo</text>
-      <text transform="translate(289 258) rotate(-57)">Ionio</text>
+      <text transform="translate(235 135) rotate(39)">Adriatico</text>
+      <text transform="translate(136 259) rotate(-17)">Tirreno</text>
+      <text transform="translate(100 361) rotate(6)">Mediterraneo</text>
+      <text transform="translate(281 256) rotate(-40)">Ionio</text>
     </g>
-    <g stroke-linejoin="round">
-      <use href="#land" fill="none" stroke="#47a8ef" stroke-width="7" opacity=".75"/>
-      <use href="#land" fill="none" stroke="#8ad2ff" stroke-width="5.8"/>
-      <use href="#land" fill="#fff49a" stroke="#425d59" stroke-width=".95"/>
-    </g>
+    <use href="#land" stroke="#80c7fa" stroke-width="7" fill="none" transform="translate(0 1.8)"/>
+    <use href="#land" stroke="#fffdf6" stroke-width="5" fill="none"/>
+    <use href="#land" fill="#ffe677" stroke="#182563" stroke-width="1.55"/>
     <g clip-path="url(#coast)">
-      ${motif('peaks',Alps)}
-      ${motif('ridge',hills)}
+      <use href="#land" stroke="#ffb528" stroke-width="4" fill="none" transform="translate(1 1)"/>
+      ${repeat('peaks',[[34,67,-6,.62],[55,60,1,.67],[94,51,-4,.79],[113,38,3,.87],[135,43,4,.72],[157,48,-3,.64]])}
+      ${repeat('grove',[[43,92],[108,120,3,.72],[143,135],[166,162,9],[191,185],[218,205,-4],[243,229],[247,253],[73,224],[84,249,5,.88],[193,312],[201,323,7,.6]])}
+    </g>
+    <use href="#land" fill="none" stroke="#192760" stroke-width="1.1" transform="translate(-.6 .25)"/>
+    <g transform="translate(212 311) scale(.8)" stroke-width="1.25" stroke="#271550" fill="none">
+      <path d="M-9 4 -3 -6 3 -5 9 4Z" fill="#ff6922"/><path d="M0 -9q-5 -3 2 -6t1 -5"/>
+      <path d="M-5 5 -3 1M0 4 1 2"/>
     </g>
   </g>`;
 }
 
-export function italyMap(routes) {
+// The SVG is composed locally. The personal marker never enters the public route list.
+function parcelPin(id){
+  const city=cityFor(id);
+  if(!city)return '';
+  const [x,y]=project(city.lon,city.lat);
+  return `<g class="my-pin" aria-hidden="true" pointer-events="none" transform="translate(${x} ${y})">
+    <circle r="4" fill="#162ab9" stroke="#fffdf6" stroke-width="1.5"/>
+    <path d="M-5 -9 L0 -1 5 -9" fill="#fffdf6" stroke="#12143a" stroke-width="1.5"/>
+    <circle cy="-20" r="13" fill="#fffdf6" stroke="#12143a" stroke-width="1.5"/>
+    <use href="#packet" transform="translate(0 -20) rotate(-7) scale(1.3)"/>
+  </g>`;
+}
+export function italyMap(routes,privateView=false,ownCity) {
   if(!outline) return '<p role="status" class="map-placeholder">Carta in caricamento…</p>';
-  const towns = new Map();
-  const arcs = routes.map((r,i)=>{
-    const from = cityFor(r.fromCity), to = cityFor(r.toCity);
-    if (!from || !to) return '';
+  const towns=new Map((privateView?[]:stops).map(id=>[id,cityFor(id)]));
+  const arcs=routes.map((r,i)=>{
+    const from=cityFor(r.fromCity),to=cityFor(r.toCity);
+    if(!from || !to || r.illustrated || (!privateView && (!Number.isSafeInteger(r.count)||r.count<1)))return '';
     towns.set(from.id,from);
     towns.set(to.id,to);
-    const [x,y] = project(from.lon,from.lat), [u,v] = project(to.lon,to.lat);
-    const bend = r.illustrated && from.name==='Bergamo' ? 1.26 : .19;
-    const d = from===to ? `M${x} ${y}c-23 -33 23 -33 0 0` :
-      r.illustrated && from.name==='Napoli' ? `M${x} ${y} C167 262 36 178 ${u} ${v}` :
-      `M${x} ${y} Q${(x+u)/2-(v-y)*bend} ${(y+v)/2+(u-x)*bend} ${u} ${v}`;
-    return `<g role="button" tabindex="0" aria-label="${escape(routeName(r))}, ${r.illustrated?'itinerario illustrato':'consegna reale'}"
-      data-trip="${i}" data-from="${from.id}" data-to="${to.id}" class="${r.illustrated?'fiction':'live'}">
+    const [x,y]=project(from.lon,from.lat), [u,v]=project(to.lon,to.lat);
+    if(from===to && privateView)return '';
+    const d=from===to ? `M${x-10} ${y}a10 10 0 1 0 20 0a10 10 0 1 0 -20 0` :
+      privateView ? `M${x} ${y}L${u} ${v}` :
+      `M${x} ${y} Q${(x+u)/2-(v-y)*.17} ${(y+v)/2+(u-x)*.17} ${u} ${v}`;
+    if(privateView)return `<path class="flight" d="${d}"/>`;
+    return `<g role="button" tabindex="0" aria-label="${escape(routeName(r))}, consegne ${r.count}"
+      data-trip="${i}" data-from="${from.id}" data-to="${to.id}" class="live">
       <path class="road" d="${d}"/><path class="hit" d="${d}"/></g>`;
   }).join('');
-  const dots = [...towns.values()].map(c=>{
-    const [x,y] = project(c.lon,c.lat);
-    const [dx,dy] = labels[c.name] || [x>235?-5:5,3];
+  const dots=[...towns.values()].map((c,i)=>{
+    const [x,y]=project(c.lon,c.lat);
+    const [dx,dy]=labels[c.name] || [x>235?-5:5,3];
+    if(privateView)return `<g transform="translate(${x} ${y})"><circle r="6" stroke="#191332" stroke-width="1.2" fill="${i?'#fb4120':'#163dbd'}"/><circle r="2" fill="white"/></g>`;
     return `<g role="button" tabindex="0" aria-label="${escape(c.name)}" data-town="${c.id}" transform="translate(${x} ${y})">
-      <circle r="9" fill="transparent"/><circle class="station" r="3.2"/>
+      <circle r="12" fill="transparent"/><circle class="station" r="3.1"/>
       <text class="${labels[c.name]?'hub':'minor'}" x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${escape(c.name)}</text>
     </g>`;
   }).join('');
-  return `<svg viewBox="0 0 322 390" class="country" aria-label="Italia, percorsi e comuni" role="group">
-    ${baseMap()}${arcs}${dots}</svg>`;
+  return `<svg viewBox="0 0 322 390" class="country" ${privateView?'aria-hidden="true"':'aria-label="Italia, consegne e comuni" role="group"'}>
+    ${baseMap()}${arcs}${dots}${parcelPin(ownCity)}</svg>`;
 }
 
 export function enablePan(area,show) {

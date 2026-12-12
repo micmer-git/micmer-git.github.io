@@ -4,31 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffdf6">
-  <meta name="description" content="Una ricetta di paese e un regalo disegnato viaggiano sul treno di Natale.">
+  <meta name="description" content="Scegli un regalo illustrato e manda un augurio a sorpresa in un altro angolo d’Italia.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Posta di Natale — Il Secret Santa italiano">
-  <meta property="og:description" content="Un regalo inventato da te, una destinazione a sorpresa. In viaggio per l’Italia.">
-  <meta property="og:image" content="https://micmer-git.github.io/secret-santa/assets/carriage.jpg">
+  <meta property="og:title" content="Gabibbo Natale — Il Secret Santa italiano">
+  <meta property="og:description" content="Un regalo illustrato, una ricetta di paese e un biglietto da scartare a Natale.">
+  <meta property="og:image" content="https://micmer-git.github.io/secret-santa/assets/posta-512.png">
   <meta name="api-base" content="https://micmer-secret-santa.micmer-recastello.workers.dev">
-  <meta property="og:image:width" content="1024">
-  <meta property="og:image:height" content="1024">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="twitter:card" content="summary">
   <meta property="og:url" content="https://micmer-git.github.io/secret-santa/">
   <link rel="canonical" href="https://micmer-git.github.io/secret-santa/">
-  <link rel="icon" type="image/svg+xml" href="./assets/marchio.svg">
+  <script type="module" src="./pwa.js"></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/posta-180.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/posta.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gabibbo Natale">
   <link rel="preload" href="./assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./app.css">
   <link rel="stylesheet" href="./atlas.css">
   <link rel="stylesheet" href="./post.css">
   <link rel="stylesheet" href="./pastelli.css">
-  <title>Posta di Natale — Il Secret Santa italiano</title>
+  <link rel="stylesheet" href="./viaggio.css">
+  <link rel="stylesheet" href="./gabibbo.css">
+  <title>Gabibbo Natale — Il Secret Santa italiano</title>
 </head>
 <body>
   <a class="skip" href="#main">Vai al contenuto</a>
-  <header class="top">
-    <strong>Posta <em>di Natale</em></strong>
-    <button data-action="food">Sapori</button>
-    <a href="#mappa" id="switch">Italia</a>
+  <header class="top" hidden>
+    <strong>Gabibbo <em>Natale</em></strong>
+    <a href="#albero" id="switch">Albero</a>
     <button data-action="info">Info</button>
   </header>
   <main id="main" tabindex="-1" aria-busy="true">In partenza…</main>

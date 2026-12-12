@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#18172a" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6">
+  <title>Pacco a caramella, carta a righe blu e fiocco rosso</title>
+  <path fill="#ffe52b" d="M37 99Q39 69 61 60Q91 47 108 66L119 79L139 52L154 69L146 80L154 101L131 107L119 96Q121 121 101 134Q75 146 55 133L40 118L14 150L7 136L13 120L5 102L13 83Z"/>
+  <path stroke="#ffb400" stroke-width="6" d="M14 95l10 12-5-9 10 14-9 20 1-15m110-36 11-13-7 21 9 2m-100 9 25-35-24 47 43-52-28 63 44-50-26 56 34-41-17 37 17-17"/>
+  <path stroke="#1649d7" stroke-width="8" d="M39 92q10-16 30-23m-24 41 57-43m-47 57q31-31 55-40m-41 47 44-29m-19 26 17-10"/>
+  <path stroke="#fff9dc" stroke-width="3.9" d="M18 109l-4-7m120-9 9 6m-83 30 14 5m-6-69 19-4"/>
+  <path d="M35 92l5 23m78-36 4 20m-91 4-9-5m9 15-11 13m108-44 13-9m-12 21 11 2M42 84q6-23 27-27m31 81 15-14" stroke-width="3.1"/>
+  <path fill="#ff3925" d="M30 96Q35 89 43 90L47 114L37 120ZM110 78Q115 73 123 75L128 95L119 101Z"/>
+  <path fill="#ff3720" d="M60 62Q64 105 85 138L99 135Q77 96 77 57Z"/>
+  <path fill="#ff3621" d="M55 65Q26 70 21 45C18 27 35 17 51 24Q67 27 68 51C74 25 86 8 103 12C125 17 117 44 108 49Q88 64 74 61Z"/>
+  <path d="M37 40l18 13-4-9m32 3 14-18-1 8" stroke-width="3.9"/>
+  <path fill="#ff4622" stroke-width="4" d="M60 61Q41 66 40 86L50 81L59 88Q55 78 71 65L73 59Q96 56 108 74L101 71L97 81Q90 67 70 67Z"/>
+  <path fill="#ff3720" d="M55 57Q59 42 74 45Q88 50 80 66Q74 73 62 68Q55 65 55 57Z"/>
+  <path d="M60 56l6-6m17-18 7-11m-59 14Q41 24 48 32m22 53 5 15" stroke="#ff9b86" stroke-width="3.4"/>
+  <path d="M29 30q-13 9 1 26m82-40q10 18-3 32M8 102l5 22m56 2 10 13" stroke-width="2"/>
+</svg>
