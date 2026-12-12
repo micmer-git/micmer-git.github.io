@@ -43,3 +43,5 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:24
 dd{margin:5px 0 0;font-size:13px;overflow-wrap:anywhere}
 @media(max-height:520px) and (orientation:landscape){.dock{bottom:max(6px,env(safe-area-inset-bottom));gap:0}.dock-top{flex-direction:row;gap:12px}.dock h1{font-size:22px}.selector{height:34px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+
+.review-notes{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}.review-notes summary{cursor:pointer;color:var(--gold);font-size:14px}.review-notes h3{margin:14px 0 4px;font-size:14px}.review-notes p{margin:4px 0;color:var(--quiet);font-size:14px}.review-notes .scores{color:var(--paper)}
