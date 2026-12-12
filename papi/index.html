@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111514">
+  <meta name="description" content="Il garage di papà. Cinque auto, una vita di curve, da esplorare in 3D.">
+  <link rel="icon" type="image/svg+xml" href="./garage.svg">
+  <link rel="stylesheet" href="./style.css">
+  <title>Il garage di papà</title>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Il garage di papà, pagina iniziale"><span class="emblem" aria-hidden="true">GP</span><span>Garage di papà<small>Collezione di famiglia</small></span></a>
+    <a class="archive-link" href="#archivio">Le auto <span aria-hidden="true">↘</span></a>
+  </header>
+  <main>
+    <section class="deck" aria-labelledby="selected-name">
+      <div class="viewport" id="viewport" tabindex="0" aria-label="Garage 3D. Trascina per ruotare l’auto. Usa le frecce o i pulsanti per cambiare vista.">
+        <img class="poster" id="poster" src="./assets/garage-preview.webp" alt="">
+        <div class="canvas" id="canvas"></div>
+        <div class="shade" aria-hidden="true"></div>
+        <span class="loading" id="loading" role="status">Apro il garage…</span>
+      </div>
+      <div class="deck-index" aria-hidden="true"><span class="statusdot"></span> Officina alpina <span class="deck-rule"></span> <b id="deck-count">01 / 05</b></div>
+      <div class="caption">
+        <p class="eyebrow"><span id="selected-era">Anni ’90</span><span class="dash"></span><span id="selected-index">Auto 01</span></p>
+        <h1 id="selected-name">Escort RS<br>Cosworth</h1>
+        <p id="selected-color">Ford · Bianca</p>
+      </div>
+      <div class="viewer-bottom">
+        <p class="hint" id="hint">Trascina per girare l’auto</p>
+        <div class="views" aria-label="Vista dell’auto">
+          <button type="button" class="view is-active" data-angle="front" aria-pressed="true" aria-label="Tre quarti anteriore" title="Tre quarti anteriore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10l8-5 8 5-8 5-8-5Zm0 0v5l8 5 8-5v-5m-8 5v5"/></svg></button>
+          <button type="button" class="view" data-angle="side" aria-pressed="false" aria-label="Vista laterale" title="Vista laterale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 16v-3l3-1 3-4h6l4 4 2 1v3h-3M8 16h8"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg></button>
+          <button type="button" class="view" data-angle="rear" aria-pressed="false" aria-label="Tre quarti posteriore" title="Tre quarti posteriore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 10 2-4h10l2 4m-15 6v-5l2-1h12l2 1v5H4Zm2-3h3m6 0h3m-12 3v2m12-2v2"/></svg></button>
+          <button type="button" class="view" id="zoom" aria-pressed="false" aria-label="Avvicina" title="Avvicina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5m-9-12v6M7 10h6"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="archive" id="archivio" aria-labelledby="archive-title">
+      <div class="section-top"><div><p class="eyebrow">01—05 / Archivio</p><h2 id="archive-title">Le auto di papà</h2></div><div class="nav-pair"><button type="button" id="prev" aria-label="Auto precedente">←</button><button type="button" id="next" aria-label="Auto successiva">→</button></div></div>
+      <div class="cars" id="cars" aria-label="Scegli un’auto"></div>
+      <article class="record">
+        <div class="record-intro"><p class="eyebrow">Dalla collezione</p><h3 id="note-title">L’alettone a due piani</h3><p id="note"></p></div>
+        <dl><div><dt>Periodo in garage</dt><dd id="record-era">Anni ’90</dd></div><div><dt>Colore</dt><dd id="record-color">Bianco</dd></div><div><dt>Particolare</dt><dd id="record-detail">Doppio alettone</dd></div></dl>
+      </article>
+    </section>
+  </main>
+  <footer><span>Fatto per papà.</span><a href="./garage-di-papa.blend" download>Scena Blender <span aria-hidden="true">↓</span></a></footer>
+  <noscript><p class="noscript">Attiva JavaScript per esplorare il garage in 3D. Puoi comunque scaricare la scena Blender.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
