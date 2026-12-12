@@ -3,53 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111514">
-  <meta name="description" content="Efrem Garage. Cinque auto, una vita di curve. Esplora la collezione in 3D e siediti al volante.">
+  <meta name="theme-color" content="#151714">
+  <meta name="description" content="Efrem Garage. Le auto di papà, da esplorare in 3D.">
   <link rel="icon" type="image/svg+xml" href="./garage.svg">
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
   <title>Efrem Garage</title>
 </head>
 <body>
-  <header class="masthead">
-    <a class="brand" href="./" aria-label="Efrem Garage, pagina iniziale"><span class="emblem" aria-hidden="true">EG</span><span>Efrem Garage<small>Collezione di famiglia</small></span></a>
-    <a class="archive-link" href="#archivio">Le auto <span aria-hidden="true">↘</span></a>
-  </header>
-  <main>
-    <section class="deck" aria-labelledby="selected-name">
-      <div class="viewport" id="viewport" tabindex="0" aria-label="Garage 3D. Trascina per ruotare l’auto. Usa le frecce o i pulsanti per cambiare vista.">
-        <img class="poster" id="poster" src="./assets/efrem-preview.webp" fetchpriority="high" alt="">
-        <div class="canvas" id="canvas"></div>
-        <div class="shade" aria-hidden="true"></div>
-        <span class="loading" id="loading" role="status">Apro il garage…</span>
-      </div>
-      <div class="deck-index" aria-hidden="true"><span class="statusdot"></span> Officina alpina <span class="deck-rule"></span> <b id="deck-count">01 / 05</b></div>
-      <div class="caption">
-        <p class="eyebrow"><span id="selected-era">Anni ’90</span><span class="dash"></span><span id="selected-index">Auto 01</span></p>
-        <h1 id="selected-name">Escort RS<br>Cosworth</h1>
-        <p id="selected-color">Ford · Bianca</p>
-      </div>
-      <div class="viewer-bottom">
-        <p class="hint" id="hint">3D interattivo · Trascina per girare l’auto</p>
+  <main class="deck">
+    <div class="viewport" id="viewport" tabindex="0" aria-label="Garage 3D. Scorri a destra o sinistra, o usa i tasti freccia per cambiare auto.">
+      <img class="poster" id="poster" src="./assets/efrem-preview.webp" fetchpriority="high" alt="">
+      <div class="canvas" id="canvas"></div>
+      <div class="shade" aria-hidden="true"></div>
+      <span class="loading" id="loading" role="status">Apro il garage…</span>
+    </div>
+    <header class="masthead">
+      <p class="brand"><span class="emblem" aria-hidden="true">EG</span><span>Efrem Garage</span></p>
+      <button type="button" class="info" id="info" aria-haspopup="dialog">Info</button>
+    </header>
+    <div class="dock">
+      <div class="dock-top">
+        <h1 id="selected-name" aria-live="polite">Escort RS Cosworth</h1>
         <div class="views" aria-label="Vista dell’auto">
-          <button type="button" class="view is-active" data-angle="front" aria-pressed="true" aria-label="Tre quarti anteriore" title="Tre quarti anteriore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10l8-5 8 5-8 5-8-5Zm0 0v5l8 5 8-5v-5m-8 5v5"/></svg></button>
-          <button type="button" class="view" data-angle="side" aria-pressed="false" aria-label="Vista laterale" title="Vista laterale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 16v-3l3-1 3-4h6l4 4 2 1v3h-3M8 16h8"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg></button>
-          <button type="button" class="view" data-angle="rear" aria-pressed="false" aria-label="Tre quarti posteriore" title="Tre quarti posteriore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 10 2-4h10l2 4m-15 6v-5l2-1h12l2 1v5H4Zm2-3h3m6 0h3m-12 3v2m12-2v2"/></svg></button>
-          <button type="button" class="view cabin" data-angle="interior" aria-pressed="false" aria-label="Entra nell’abitacolo" title="Entra nell’abitacolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="7.5"/><path d="M5 10c4 0 5 1 7 3 2-2 3-3 7-3m-7 3v6m-2-8h4"/></svg></button>
-          <button type="button" class="view" id="zoom" aria-pressed="false" aria-label="Avvicina" title="Avvicina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5m-9-12v6M7 10h6"/></svg></button>
+          <button type="button" class="view" id="rotate" aria-label="Gira l’auto" title="Gira l’auto"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 10a7.5 7.5 0 1 1 0 5m0-5V5m0 5h5"/></svg></button>
+          <button type="button" class="view" id="cabin" aria-pressed="false" aria-label="Entra nell’abitacolo" title="Entra nell’abitacolo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="7.5"/><path d="M5 10c4 0 5 1 7 3 2-2 3-3 7-3m-7 3v6m-2-8h4"/></svg></button>
         </div>
       </div>
-    </section>
-    <section class="archive" id="archivio" aria-labelledby="archive-title">
-      <div class="section-top"><div><p class="eyebrow">01—05 / Archivio</p><h2 id="archive-title">Le auto di papà</h2></div><div class="nav-pair"><button type="button" id="prev" aria-label="Auto precedente">←</button><button type="button" id="next" aria-label="Auto successiva">→</button></div></div>
-      <div class="cars" id="cars" aria-label="Scegli un’auto"></div>
-      <article class="record">
-        <div class="record-intro"><p class="eyebrow">Dalla collezione</p><h3 id="note-title">L’alettone a due piani</h3><p id="note"></p></div>
-        <dl><div><dt>Periodo in garage</dt><dd id="record-era">Anni ’90</dd></div><div><dt>Colore</dt><dd id="record-color">Bianco</dd></div><div><dt>Particolare</dt><dd id="record-detail">Doppio alettone</dd></div></dl>
-      </article>
-    </section>
+      <nav class="selector" aria-label="Auto del garage">
+        <button type="button" id="prev" class="nav" aria-label="Auto precedente"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m14 6-6 6 6 6"/></svg></button>
+        <div class="cars" id="cars" aria-label="Scegli un’auto"></div>
+        <button type="button" id="next" class="nav" aria-label="Auto successiva"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m10 6 6 6-6 6"/></svg></button>
+      </nav>
+    </div>
+    <noscript><p class="noscript">Attiva JavaScript per esplorare il garage.</p></noscript>
   </main>
-  <footer><span>Fatto per papà.</span></footer>
-  <noscript><p class="noscript">Per esplorare il garage in 3D, attiva JavaScript.</p></noscript>
-  <script type="module" src="./app.js?v=4"></script>
+  <dialog id="details" aria-labelledby="info-title">
+    <div class="record">
+      <button type="button" id="close-info" class="view close" aria-label="Chiudi Info" autofocus>×</button>
+      <p class="eyebrow" id="record-make">Ford</p>
+      <h2 id="info-title">Escort RS Cosworth</h2>
+      <p class="record-head" id="note-title">L’alettone a due piani</p>
+      <p class="note" id="note"></p>
+      <dl><div><dt>Periodo in garage</dt><dd id="record-era">Anni ’90</dd></div><div><dt>Colore</dt><dd id="record-color">Bianco</dd></div><div><dt>Particolare</dt><dd id="record-detail">Doppio alettone</dd></div></dl>
+    </div>
+  </dialog>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
