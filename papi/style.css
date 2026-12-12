@@ -78,3 +78,7 @@ footer a:hover{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
 [hidden]{display:none!important}
+
+.viewport.in-cabin .shade{background:linear-gradient(90deg,#121411c0,transparent 37%),linear-gradient(0deg,#111512ba,transparent 22%);box-shadow:none}.viewport.in-cabin{cursor:grab}.view.cabin{color:var(--gold)}.view.cabin[aria-pressed=true]{background:#4b3324;border-color:#e0bb84}.deck:has(.in-cabin) .deck-index{color:#e9dfce}@media(max-width:620px){.viewport.in-cabin .shade{background:linear-gradient(0deg,#111512e6,transparent 43%)}.viewer-bottom .views{gap:4px}.hint{max-width:84px}}@media(max-width:350px){.view{width:35px}.hint{max-width:68px}}
+.deck:has(.in-cabin) .caption{left:clamp(18px,4vw,70px);top:auto;bottom:64px;transform:none}.deck:has(.in-cabin) .caption h1{font-size:clamp(26px,4vw,44px);margin:7px 0}.deck:has(.in-cabin) .caption h1 br{display:none}.deck:has(.in-cabin) .caption>p:last-child{font-size:12px}
+@media(max-width:620px){.deck:has(.in-cabin) .caption{bottom:69px}.deck:has(.in-cabin) .caption h1{font-size:29px}}

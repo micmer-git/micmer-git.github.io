@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111514">
-  <meta name="description" content="Il garage di papà. Cinque auto, una vita di curve, da esplorare in 3D.">
+  <meta name="description" content="Efrem Garage. Cinque auto, una vita di curve. Esplora la collezione in 3D e siediti al volante.">
   <link rel="icon" type="image/svg+xml" href="./garage.svg">
-  <link rel="stylesheet" href="./style.css">
-  <title>Il garage di papà</title>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <title>Efrem Garage</title>
 </head>
 <body>
   <header class="masthead">
-    <a class="brand" href="./" aria-label="Il garage di papà, pagina iniziale"><span class="emblem" aria-hidden="true">GP</span><span>Garage di papà<small>Collezione di famiglia</small></span></a>
+    <a class="brand" href="./" aria-label="Efrem Garage, pagina iniziale"><span class="emblem" aria-hidden="true">EG</span><span>Efrem Garage<small>Collezione di famiglia</small></span></a>
     <a class="archive-link" href="#archivio">Le auto <span aria-hidden="true">↘</span></a>
   </header>
   <main>
     <section class="deck" aria-labelledby="selected-name">
       <div class="viewport" id="viewport" tabindex="0" aria-label="Garage 3D. Trascina per ruotare l’auto. Usa le frecce o i pulsanti per cambiare vista.">
-        <img class="poster" id="poster" src="./assets/garage-preview.webp" alt="">
+        <img class="poster" id="poster" src="./assets/efrem-preview.webp" alt="">
         <div class="canvas" id="canvas"></div>
         <div class="shade" aria-hidden="true"></div>
         <span class="loading" id="loading" role="status">Apro il garage…</span>
@@ -34,6 +34,7 @@
           <button type="button" class="view is-active" data-angle="front" aria-pressed="true" aria-label="Tre quarti anteriore" title="Tre quarti anteriore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10l8-5 8 5-8 5-8-5Zm0 0v5l8 5 8-5v-5m-8 5v5"/></svg></button>
           <button type="button" class="view" data-angle="side" aria-pressed="false" aria-label="Vista laterale" title="Vista laterale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 16v-3l3-1 3-4h6l4 4 2 1v3h-3M8 16h8"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg></button>
           <button type="button" class="view" data-angle="rear" aria-pressed="false" aria-label="Tre quarti posteriore" title="Tre quarti posteriore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 10 2-4h10l2 4m-15 6v-5l2-1h12l2 1v5H4Zm2-3h3m6 0h3m-12 3v2m12-2v2"/></svg></button>
+          <button type="button" class="view cabin" data-angle="interior" aria-pressed="false" aria-label="Entra nell’abitacolo" title="Entra nell’abitacolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="7.5"/><path d="M5 10c4 0 5 1 7 3 2-2 3-3 7-3m-7 3v6m-2-8h4"/></svg></button>
           <button type="button" class="view" id="zoom" aria-pressed="false" aria-label="Avvicina" title="Avvicina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5m-9-12v6M7 10h6"/></svg></button>
         </div>
       </div>
@@ -47,8 +48,8 @@
       </article>
     </section>
   </main>
-  <footer><span>Fatto per papà.</span><a href="./garage-di-papa.blend" download>Scena Blender <span aria-hidden="true">↓</span></a></footer>
+  <footer><span>Fatto per papà.</span><a href="./efrem-garage.blend" download>Scena Blender <span aria-hidden="true">↓</span></a></footer>
   <noscript><p class="noscript">Attiva JavaScript per esplorare il garage in 3D. Puoi comunque scaricare la scena Blender.</p></noscript>
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>
