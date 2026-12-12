@@ -22,42 +22,74 @@ export async function loadOutline() {
 }
 
 function project(lon, lat) { return [12 + (lon - 6.3) * 23, 12 + (47.4 - lat) * 31]; }
-const xml = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ornaments = '<g aria-hidden="true" fill="none" stroke="#688679" stroke-width="1"><circle cx="278" cy="48" r="13"/><path d="m278 30 3.1 16 15 2-15 2-3.1 16-3-16-15-2 15-2Z"/><path d="m278 31 0 17 2.8-2Z" fill="#688679"/></g>';
+const stops = [
+  '001272','010025','050026','048017','037006','027042','032006','022205','023091','016024',
+  '015146','092009','082053','087015','075035','072006','042002','054039','058091','063049'
+];
+export const demos = stops.map((fromCity,i) => ({
+  fromCity, toCity:stops[(i+1)%stops.length], demo:true
+}));
+export function routeName(route) {
+  return cityFor(route.fromCity).name+' → '+cityFor(route.toCity).name;
+}
 
-export function italyMap(routes = [], mini = false, selected = '') {
-  if (!outline) return '<div class="map-placeholder">Carta geografica in caricamento…</div>';
-  const land = '<path fill-rule="evenodd" d="' + outline + '"/>';
-  const unique = new Map();
-  let labels = '';
-  const arcs = routes.map(route => {
-    const from = cityFor(route.fromCity), to = cityFor(route.toCity);
-    if (!from || !to) return '';
-    unique.set(from.id,from); unique.set(to.id,to);
-    const [x,y] = project(from.lon,from.lat), [a,b] = project(to.lon,to.lat);
-    const mx = (x+a)/2 - (b-y)*.17, my = (y+b)/2 + (a-x)*.17;
-    const d = from.id === to.id ? `M${x},${y}c-19,-26 19,-26 0,0` : `M${x},${y}Q${mx},${my} ${a},${b}`;
-    const active = selected === from.id + ':' + to.id;
-    if (active) {
-      labels = [from,...(from.id!==to.id?[to]:[])].map((city,i)=>{
-        const [cx,cy] = project(city.lon,city.lat);
-        const right = cx < 155;
-        const dy = i === 0 && Math.abs(y-b)<22 ? -8 : 13;
-        return `<text x="${cx+(right?4:-4)}" y="${cy+dy}" text-anchor="${right?'start':'end'}">${xml(city.name)}</text>`;
-      }).join('');
+export function italyMap(routes) {
+  if(!outline) return '<p class="map-placeholder">Carta in caricamento…</p>';
+  const towns=new Map();
+  const arcs=routes.map((r,i)=>{
+    const from=cityFor(r.fromCity),to=cityFor(r.toCity);
+    if(!from || !to)return '';
+    towns.set(from.id,from);towns.set(to.id,to);
+    const [x,y]=project(from.lon,from.lat),[u,v]=project(to.lon,to.lat);
+    const d=from===to ? 'M'+x+' '+y+'c-23 -33 23 -33 0 0' :
+      'M'+x+' '+y+' Q'+((x+u)/2-(v-y)*.19)+' '+((y+v)/2+(u-x)*.19)+' '+u+' '+v;
+    return '<g data-trip="'+i+'" class="'+(r.demo?'fiction':'live')+'"><path class="road" d="'+d+'"/><path class="hit" d="'+d+'"/></g>';
+  }).join('');
+  const dots=[...towns.values()].map(c=>{
+    const [x,y]=project(c.lon,c.lat);
+    const label=['Milano','Roma','Palermo','Cagliari','Bari','Firenze','Trieste','Napoli'].includes(c.name);
+    return '<g data-town="'+c.id+'" transform="translate('+x+' '+y+')"><circle r="8" fill="transparent"/><circle r="3.1" fill="#ffefc2" stroke="#644033"/>'+(label?'<text x="6" y="2">'+c.name+'</text>':'')+'</g>';
+  }).join('');
+  return '<svg viewBox="0 0 322 390" class="country" aria-label="Italia, percorsi e comuni" role="img"><path fill="#f3e7c7" stroke="#c3a77a" stroke-width=".8" fill-rule="evenodd" d="'+outline+'"/>'+arcs+dots+'</svg>';
+}
+
+export function enablePan(area,show) {
+  const pointers=new Map();
+  let x=0,y=0,z=1,dragged=false,origin;
+  function apply(){
+    x=Math.max(-area.clientWidth*z*.47,Math.min(area.clientWidth*z*.47,x));
+    y=Math.max(-area.clientHeight*z*.47,Math.min(area.clientHeight*z*.47,y));
+    area.firstElementChild.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
+  }
+  function zoom(factor,cx=innerWidth/2,cy=innerHeight/2){
+    const next=Math.max(1,Math.min(8,z*factor));
+    x+=(cx-innerWidth/2-x)*(1-next/z);
+    y+=(cy-innerHeight/2-y)*(1-next/z);
+    z=next;apply();
+  }
+  area.onpointerdown=e=>{
+    if(!pointers.size){dragged=false;origin=e;}
+    else dragged=true;
+    pointers.set(e.pointerId,e);area.setPointerCapture(e.pointerId);
+  };
+  area.onpointermove=e=>{
+    const before=pointers.get(e.pointerId);
+    if(!before)return;
+    const other=[...pointers.values()].find(p=>p.pointerId!==e.pointerId);
+    if(other){
+      const dist=p=>Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY);
+      zoom(dist(e)/Math.max(1,dist(before)),(other.clientX+e.clientX)/2,(other.clientY+e.clientY)/2);
+    } else {
+      if(Math.hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>6)dragged=true;
+      if(dragged){x+=e.clientX-before.clientX;y+=e.clientY-before.clientY;apply();}
     }
-    return `<path d="${d}" opacity="${!selected||active ? 1 : .22}" stroke-width="${active?2.8:1.75}"/>`;
-  }).join('');
-  const points = [...unique.values()].map(({lon,lat}) => {
-    const [x,y] = project(lon,lat);
-    return `<circle cx="${x}" cy="${y}" r="3.1"/>`;
-  }).join('');
-  return `<svg class="italy-map" viewBox="0 0 322 390" role="img" aria-label="Carta d’Italia con i percorsi dei pacchi consegnati">
-    <defs><pattern id="map-grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" fill="none" stroke="#f8f6df" stroke-width=".7"/></pattern></defs>
-    <rect width="322" height="390" fill="url(#map-grid)"/>
-    <g fill="#608676" stroke="#466f61" stroke-width=".8">${land}</g>
-    <g fill="#e2ead7" stroke="#527c6b" stroke-width="1" transform="translate(-1.3,-1.7)">${land}</g>
-    ${mini ? '' : ornaments}<g fill="none" stroke="#a34333" stroke-width="2">${arcs}</g>
-    <g fill="#b64632" stroke="#fffae9" stroke-width="1.2">${points}</g>
-    <g fill="#203d32" font-size="8.5" font-weight="650" stroke="#f6f7e9" stroke-width="2.4" paint-order="stroke">${labels}</g></svg>`;
+    pointers.set(e.pointerId,e);
+  };
+  area.onpointerup=e=>{
+    if(!dragged && pointers.has(e.pointerId))show(origin.target);
+    pointers.delete(e.pointerId);
+  };
+  area.onpointercancel=e=>pointers.delete(e.pointerId);
+  area.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY);};
+  return {zoom,apply,reset(){x=y=0;z=1;apply();}};
 }

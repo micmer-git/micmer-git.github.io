@@ -1,6 +1,6 @@
 import {STYLES, treeSvg, parcelSvg} from './styles.js';
 import {cities, nearestCity} from './cities.js';
-import {cityFor, italyMap, loadOutline} from './map-view.js';
+import {cityFor, italyMap, loadOutline, demos, routeName, enablePan} from './map-view.js';
 
 export const apiBase = document.querySelector('meta[name="api-base"]')?.content || '';
 
@@ -22,7 +22,7 @@ const cityName = id => cityFor(id)?.name || 'una città italiana';
 const main = document.querySelector('#main'), sheet = document.querySelector('#sheet'), sheetBody = document.querySelector('#sheet-body');
 const deviceKey = 'posta-natale-2026-device', joinedKey = 'posta-natale-2026-joined', draftKey = 'posta-natale-2026-draft';
 let me = null, mapStats = null, homeError = '', mapError = '', geoError = false, pending = false, checking = false, checkingMap = false, mapVersion = 0;
-let draft = {}, toastTimer, returnFocus, selectedRoute='';
+let draft = {}, toastTimer, returnFocus;
 try { draft = JSON.parse(sessionStorage.getItem(draftKey) || '{}') || {}; } catch {}
 let token='', joined=false;
 function readIdentity() {
@@ -102,57 +102,155 @@ function postcard() {
     <div class="tree-art" aria-hidden="true">${treeSvg(tree)}</div>${parcel}</div>
     <figcaption class="caption"><span>Abete in stile ${escapeText(styleName(tree))}</span><span class="plate">${me ? 'Tavola' : 'Anteprima'} ${String(tree+1).padStart(2,'0')} / 25</span></figcaption></div></figure>`;
 }
-function statusRow(glyph,label,detail,action='',link='') {
-  return `<div class="row"><span class="status-icon">${icon(glyph)}</span><div><div class="status-label">${label}</div><div class="status-desc">${escapeText(detail)}</div></div>
-    ${action ? `<button class="row-action" data-action="${action}">${link}</button>` : ''}</div>`;
+let scene, pan, lastHome='', mapKey='', showingDemo=true, trips=[], opening=false;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const welcomeKey='posta-natale-intro-v1';
+
+function mountHome(){
+  const gift=me?.received;
+  const key=JSON.stringify([me?.treeStyle,gift?.wrapStyle,gift?.opened,me?.sent?.status,homeError]);
+  if(main.querySelector('.studio') && lastHome===key)return;
+  lastHome=key;
+  scene?.destroy();scene=null;
+  const index=gift?.wrapStyle ?? -1;
+  const style=STYLES[Math.max(0,index)];
+  main.innerHTML=`<section class="studio"><h1>Posta <em>di Natale</em></h1>
+    <div class="stage" aria-hidden="true"><div class="flat">${parcelSvg(index<0?1:index)}</div></div>
+    <button class="inspect" data-action="${gift?'gift':'demo'}" aria-label="${gift?'Guarda il pacco':'Apri il regalo demo per Michele'}"></button>
+    <button class="tag" data-action="${gift?'gift':'demo'}">${gift ? (gift.opened?'Rivedi il regalo':'Il tuo pacco') : 'Demo · Per Michele'} <span>↗</span></button>
+    <div class="dock">${homeError?'<button class="retry" data-action="refresh">Riprova il collegamento</button>':''}
+    ${me?.sent ? button(gift?'Guarda il regalo':'Invita un amico',gift?'gift':'share') :
+      '<button class="slide" aria-label="Confeziona il tuo regalo"><span class="thumb">→</span><span class="slide-text">Confeziona il tuo regalo</span></button>'}</div></section>`;
+  const host=main.querySelector('.stage');
+  import('./parcel.bundle.js').then(({mountParcel})=>{
+    if(host.isConnected && !opening) scene=mountParcel(host,style,index);
+  }).catch(()=>host.classList.remove('ready'));
+  const slide=main.querySelector('.slide');
+  if(slide) wireSlide(slide);
 }
-function home() {
-  const received = me?.received, sent = me?.sent;
-  const action = !sent ? button('Prepara un regalo','craft') : received ? button(received.opened ? 'Rivedi il regalo' : 'Guarda il pacco','gift','box') : button('Invita un amico','share','share');
-  const lead = !sent
-    ? 'Inventa un regalo per qualcuno in Italia. La mattina di Natale, una sorpresa aspetta anche te.'
-    : received ? `Il tuo pacco è arrivato da ${cityName(received.fromCity)}. ${received.opened ? 'Puoi riaprirlo quando vuoi.' : 'Ti aspetta ai piedi dell’albero.'}`
-    : 'Il tuo regalo è partito. Qui troverai il pacco che qualcuno in Italia ha preparato per te.';
-  const out = sent ? (sent.status === 'delivered' ? 'Consegnato sotto un altro albero' : 'In attesa di un destinatario') : 'Il tuo regalo è ancora da preparare';
-  const incoming = received ? `Da ${received.fromName} · ${cityName(received.fromCity)}` : (me ? 'In attesa di un pacchetto per te' : 'Una sorpresa da un’altra persona');
-  return `${homeError ? `<div class="notice-line" role="alert">${escapeText(homeError)} <button data-action="refresh">Riprova</button></div>` : ''}
-    <section class="intro"><div class="intro-copy"><p class="kicker"><span class="star" aria-hidden="true">✷</span> Secret Santa · Italia 2026</p>
-    <h1>Sotto il tuo<br class="desktop-break"> <em>albero.</em></h1><p class="lead">${escapeText(lead)}</p>${action}</div>${postcard()}</section>
-    <section class="dispatch" aria-label="L’ufficio postale"><div><div class="section-heading">${icon('mail')}<h2>Il tuo scambio</h2></div>
-    ${statusRow('send','In partenza',out)}
-    ${statusRow(received ? 'gift' : 'box','In arrivo',incoming,received ? 'gift' : '',received?.opened ? 'Rivedi' : 'Guarda')}</div>
-    <a class="map-tease" href="#mappa"><div class="map-tease-copy"><h2>L’atlante dei regali</h2><p>I viaggi dei pacchetti in Italia.</p><span class="text-link">Esplora la mappa ${icon('arrow')}</span></div>
-    <div class="map-thumb" aria-hidden="true">${geoError ? '<div class="map-placeholder">Carta non disponibile</div>' : italyMap(mapStats?.routes || [],true)}</div></a></section>`;
-}
-function atlas() {
-  const routes = mapStats?.routes || [];
-  const items = routes.map(r => {
-    const key=r.fromCity+':'+r.toCity;
-    return `<li><button type="button" class="route-action" data-route="${escapeText(key)}" aria-pressed="${selectedRoute===key}" aria-label="Da ${escapeText(cityName(r.fromCity))} a ${escapeText(cityName(r.toCity))}, ${Number(r.count)||1} pacchi">${escapeText(cityName(r.fromCity))} ${icon('arrow')} ${escapeText(cityName(r.toCity))}<span>×${Number(r.count) || 1}</span></button></li>`;
-  }).join('');
-  return `<section class="map-heading"><p class="kicker"><span class="star" aria-hidden="true">✷</span> Posta in viaggio</p><h1>L’atlante <em>dei regali.</em></h1>
-    <p class="lead">Segui i pacchi da un comune all’altro, fino all’albero che li aspetta.</p></section>
-    <section class="atlas"><figure><div class="map-canvas">${geoError ? '<div class="map-placeholder">La carta non è disponibile. <button class="quiet" data-action="refresh">Riprova</button></div>' : italyMap(routes,false,selectedRoute)}</div><figcaption class="chart-key"><span><i class="dash"></i> Percorso di un regalo</span><a href="./fonti.html">Dati geografici</a></figcaption></figure>
-    <div><h2>Il bollettino</h2><p class="map-state">${mapError ? escapeText(mapError) : mapStats ? 'Aggiornamento automatico ogni 20 secondi.' : 'Collegamento all’ufficio postale…'}</p>
-    ${mapError ? '<button class="quiet" data-action="refresh">Riprova</button>' : ''}
-    <div class="numbers"><div><b>${mapStats?.totalSent ?? '—'}</b><span>Pacchi spediti</span></div><div><b>${mapStats?.totalDelivered ?? '—'}</b><span>Pacchi consegnati</span></div></div>
-    <h3>Rotte dei pacchi</h3>${items ? `<ul class="route-list">${items}</ul>` : mapStats ? '<p class="empty">Nessun pacco è ancora atterrato. Il primo viaggio comparirà qui appena troverà il suo destinatario.</p>' : ''}
-    ${!me?.sent ? button('Prepara un regalo','craft') : ''}</div></section>`;
-}
-let lastMarkupKey = '';
-function render(force=false) {
-  const current = route();
-  const key = JSON.stringify([current,me?.name,me?.city,me?.treeStyle,me?.sent,me?.received?.fromName,me?.received?.fromCity,me?.received?.wrapStyle,me?.received?.opened,mapStats,mapError,homeError,geoError,mapVersion,selectedRoute]);
-  if (!force && key===lastMarkupKey) return;
-  lastMarkupKey=key;
-  const active = main.contains(document.activeElement) ? document.activeElement?.dataset.action : '';
-  main.innerHTML = current === 'mappa' ? atlas() : home();
-  if (active && !sheet.open) main.querySelector('[data-action="'+active+'"]')?.focus({preventScroll:true});
-  main.setAttribute('aria-busy','false');
-  for (const link of document.querySelectorAll('[data-nav]')) {
-    if (link.dataset.nav===current) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+
+function wireSlide(slide){
+  let start, distance=0, moved=false, complete=false;
+  function finish(){
+    if(complete)return;
+    complete=true;
+    slide.classList.add('done');
+    slide.querySelector('.thumb').textContent='✓';
+    setTimeout(()=>{
+      if(slide.isConnected && !sheet.open){
+        if(joined&&!me){pullMe();toast('Recupero il tuo albero. Riprova tra poco.');}
+        else craftSheet();
+      }
+      slide.classList.remove('done');slide.style.removeProperty('--dx');
+      slide.querySelector('.thumb').textContent='→'; complete=false;
+    },reduced.matches?0:280);
   }
+  slide.onpointerdown=e=>{
+    if(complete || !e.isPrimary || e.button!==0)return;
+    start=e.clientX;distance=0;moved=false;
+    slide.setPointerCapture(e.pointerId);slide.classList.add('moving');
+  };
+  slide.onpointermove=e=>{
+    if(start===undefined || !e.isPrimary)return;
+    distance=Math.max(0,Math.min(slide.clientWidth-60,e.clientX-start));
+    if(Math.abs(e.clientX-start)>5)moved=true;
+    slide.style.setProperty('--dx',distance+'px');
+  };
+  slide.onpointerup=slide.onpointercancel=e=>{
+    if(start===undefined || !e.isPrimary)return;
+    start=undefined;slide.classList.remove('moving');
+    if(e.type==='pointerup' && distance>(slide.clientWidth-60)*.82)finish();
+    else slide.style.removeProperty('--dx');
+  };
+  slide.onclick=e=>{if(!moved || e.detail===0)finish();};
+  slide.onkeydown=e=>{if(e.key==='End'||e.key==='ArrowRight'){e.preventDefault();finish();}};
 }
+function story(kicker,title,body,controls=''){
+  modal('<article class="story">'+modalTitle(kicker,title)+body+'<div class="story-actions">'+controls+'</div></article>');
+}
+const linkButton=(label,action)=>`<button class="quiet" data-action="${action}">${label}</button>`;
+function welcome(second=false){
+  try{localStorage.setItem(welcomeKey,'seen');}catch{}
+  story('Posta di Natale · '+(second?'2':'1')+' / 2',second?'Segui il viaggio.':'Un regalo per caso.',
+    second ? '<p>In Italia puoi seguire le rotte tra comuni. Sotto il tuo albero scopri chi ti ha scritto. Il pacco si apre il 25 dicembre alle 8, ora italiana.</p>' :
+    '<p>Scorri la freccia o tocca il pulsante. Inventa un oggetto, aggiungi un biglietto e, se vuoi, una ricetta. L’IA lo illustrerà per una persona estratta a sorte.</p>',
+    second ? button('Inizia','close') : button('Avanti','next')+linkButton('Salta','close'));
+}
+function info(){
+  if(route()==='mappa')return directory();
+  const status=me?.sent ? (me.sent.status==='delivered'?'Il tuo regalo è arrivato.':'Il tuo regalo aspetta un destinatario.') : 'Puoi spedire un solo regalo da questo browser.';
+  story('Natale 2026','Il tuo albero.',postcard()+'<p>'+status+'</p><p>Il 25 dicembre alle 08:00, ora italiana, puoi aprire il tuo pacco.</p>',
+    (me?.received?button('Il tuo pacco','gift'):'')+linkButton('Demo per Michele','demo')+linkButton('Rivedi la guida','guide')+linkButton('Invita','share'));
+}
+function demo(){
+  story('Demo · Regalo di fantasia','Per Michele.', '<div class="sample">'+parcelSvg(1)+'</div><p>Una piccola prova da scartare. Non partecipa allo scambio.</p>',button('Scarta la demo','unwrap'));
+}
+function unwrap(){
+  if(opening)return;
+  opening=true;
+  const hero=main.querySelector('.stage');
+  const sample=sheet.querySelector('.sample');
+  const lift=!me?.received && scene && hero?.classList.contains('ready') && !reduced.matches;
+  if(lift){
+    sheet.close();scene.open();
+    hero.classList.add('opening');
+  } else sample.classList.add('opening');
+  const hash=location.hash;
+  setTimeout(()=>{
+    opening=false;
+    hero?.classList.remove('opening');scene?.reset();
+    if(hash!==location.hash || (!lift && (!sheet.open || !sample.isConnected)))return;
+    story('Demo · Biglietto di fantasia','Caro Michele,','<div class="illustration">✶</div><p>Ti regalo una stella tascabile. Nelle sere in cui il sentiero si fa buio, scuotila piano. Si accende al primo passo.</p><p><em>Buon Natale, dalla Luna</em></p>',button('Chiudi la demo','close'));
+  },reduced.matches?0:900);
+}
+
+function showTrip(item){
+  const city=item.closest('[data-town]')?.dataset.town;
+  if(city)return directory(city);
+  const trip=item.trip || trips[item.closest('[data-trip]')?.dataset.trip];
+  if(!trip)return;
+  story(trip.demo?'Demo · Scambio di fantasia':'Rotta dal vivo',escapeText(routeName(trip)),
+    trip.demo?'<p>Un viaggio immaginario tra due comuni. È escluso dai conteggi reali.</p>':'<p>Pacchi consegnati su questa rotta · '+trip.count+'</p>',
+    linkButton('Tutte le rotte','info')+linkButton('Torna in Italia','close'));
+}
+function directory(city){
+  const totals=mapStats ? 'Spediti '+mapStats.totalSent+' · Consegnati '+mapStats.totalDelivered : 'In collegamento…';
+  const towns=[...new Set(trips.flatMap(r=>[r.fromCity,r.toCity]))];
+  const chooser='<label class="field-label">Esplora un comune<select class="town-picker"><option value="">Tutta Italia</option>'+towns.map(id=>'<option value="'+id+'" '+(id===city?'selected':'')+'>'+escapeText(cityName(id))+'</option>').join('')+'</select></label>';
+  const list=trips.map((r,i)=>city && r.fromCity!==city && r.toCity!==city?'':`<button class="trip" data-trip="${i}">${escapeText(routeName(r))}<small>${r.demo?'Demo':'Dal vivo × '+r.count}</small></button>`).join('');
+  story('Italia · Dal vivo',city?escapeText(cityName(city)):'I viaggi dei regali.',
+    '<p>'+escapeText(mapError || totals)+'</p><p>La mappa si aggiorna ogni 20 secondi. Le tratte tratteggiate sono di fantasia.</p>'+chooser+'<div class="directory">'+list+'</div>',
+    linkButton('Rivedi la guida','guide')+'<a class="quiet" href="./fonti.html">Dati geografici</a>');
+  sheet.querySelector('.town-picker').onchange=e=>directory(e.target.value);
+  for(const item of sheet.querySelectorAll('[data-trip]')) item.trip=trips[item.dataset.trip];
+}
+function mountMap(){
+  const next=JSON.stringify([mapStats,mapError,geoError,mapVersion,showingDemo]);
+  if(!main.querySelector('.world')){
+    scene?.destroy();scene=null;mapKey='';
+    main.innerHTML=`<section class="world"><h1>Italia</h1><div class="pan"><div></div></div>
+    <div class="zoom"><button data-action="plus" aria-label="Ingrandisci">+</button><button data-action="minus" aria-label="Riduci">−</button><button data-action="reset" aria-label="Ricentra">◎</button></div>
+    <div class="legend"><button data-action="info" class="count"></button><button data-action="toggle" class="demos">20 demo</button></div></section>`;
+    pan=enablePan(main.querySelector('.pan'),showTrip);
+  }
+  if(mapKey===next)return;
+  mapKey=next;
+  trips=[...(showingDemo?demos:[]),...(mapStats?.routes||[])];
+  main.querySelector('.pan div').innerHTML=geoError?'<button class="retry" data-action="refresh">Ricarica la carta</button>':italyMap(trips);
+  main.querySelector('.count').textContent=mapError?'Dati non disponibili':'Dal vivo · '+(mapStats?.totalDelivered??'…');
+  main.querySelector('.demos').setAttribute('aria-pressed',String(showingDemo));
+  pan.apply();
+}
+function render(){
+  const map=route()==='mappa';
+  document.body.classList.toggle('on-map',map);
+  if(map)mountMap();else mountHome();
+  main.setAttribute('aria-busy','false');
+  const nav=document.querySelector('#switch');
+  nav.href=map?'#albero':'#mappa';
+  nav.textContent=map?'← Regalo':'Italia ↗';
+}
+
 async function pullMe() {
   if (!token || checking || pending || (me?.received?.opened && me.sent?.status === 'delivered')) return;
   const requestedToken=token;
@@ -320,13 +418,19 @@ async function shareInvite() {
   }
 }
 document.addEventListener('click',event=>{
-  const routeButton=event.target.closest('[data-route]');
-  if(routeButton){
-    const key=routeButton.dataset.route;selectedRoute=selectedRoute===key?'':key;
-    render();main.querySelector('[data-route="'+CSS.escape(key)+'"]')?.focus({preventScroll:true});return;
-  }
+  if(opening)return;
+  const item=event.target.closest('button[data-trip]');
+  if(item)return showTrip(item);
   const action=event.target.closest('[data-action]')?.dataset.action;
-  if(action==='craft'){if(joined&&!me) {pullMe();toast('Sto recuperando il tuo albero. Riprova tra poco.');} else craftSheet();}
+  if(action==='info')info();
+  else if(action==='guide')welcome();
+  else if(action==='next')welcome(true);
+  else if(action==='demo')demo();
+  else if(action==='unwrap')unwrap();
+  else if(action==='plus')pan.zoom(1.4);
+  else if(action==='minus')pan.zoom(1/1.4);
+  else if(action==='reset')pan.reset();
+  else if(action==='toggle'){showingDemo=!showingDemo;render();}
   else if(action==='gift') giftSheet();
   else if(action==='close')closeSheet();
   else if(action==='share')shareInvite();
@@ -344,3 +448,5 @@ window.addEventListener('online',()=>{pullMe();pullMap();});
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
 render();pullOutline();pullMe();pullMap();
 setInterval(()=>{if(!document.hidden){pullMe();pullMap();}},20000);
+
+try { if(!localStorage.getItem(welcomeKey)) welcome(); } catch { welcome(); }
