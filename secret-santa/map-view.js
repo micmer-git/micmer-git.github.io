@@ -23,9 +23,30 @@ export async function loadOutline() {
 
 function project(lon, lat) { return [12 + (lon - 6.3) * 23, 12 + (47.4 - lat) * 31]; }
 const stops=['001272','015146','027042','037006','048017','058091','063049','072006','092009','082053'];
+// Fixed regional anchors, independent of senders, recipients and the device pin.
+// The pre-opening layer must never resolve to a participant's municipality.
+const anchors=new Map([
+  ['Abruzzo',[13.85,42.23]], ['Basilicata',[16.12,40.48]],
+  ['Calabria',[16.35,39.04]], ['Campania',[14.93,40.98]],
+  ['Emilia-Romagna',[11.1,44.55]], ['Friuli-Venezia Giulia',[13.05,46.17]],
+  ['Lazio',[12.88,41.99]], ['Liguria',[8.37,44.34]],
+  ['Lombardia',[9.85,45.68]], ['Marche',[13.1,43.32]],
+  ['Molise',[14.63,41.63]], ['Piemonte',[7.94,45.04]],
+  ['Puglia',[16.94,40.98]], ['Sardegna',[9.04,40.12]],
+  ['Sicilia',[14.08,37.54]], ['Toscana',[11.12,43.47]],
+  ['Trentino-Alto Adige',[11.29,46.43]], ['Umbria',[12.5,42.99]],
+  ['Valle d’Aosta',[7.35,45.73]], ['Veneto',[11.89,45.67]]
+]);
+function regional(r) {
+  return r && anchors.has(r.fromRegion) && anchors.has(r.toRegion) &&
+    Number.isSafeInteger(r.count) && r.count>0 && Object.keys(r).length===3;
+}
+export function inTransit(data) {
+  return Array.isArray(data?.inTransit) ? data.inTransit.filter(regional) : [];
+}
 export function deliveries(data) {
   if(!Array.isArray(data?.routes) || !(data.totalDelivered>0))return [];
-  return data.routes.filter(r=>r && cityFor(r.fromCity) && cityFor(r.toCity) &&
+  return data.routes.filter(r=>r && r.fromRegion===undefined && r.toRegion===undefined && cityFor(r.fromCity) && cityFor(r.toCity) &&
     Number.isSafeInteger(r.count) && r.count>0 && !r.illustrated);
 }
 export function journeyFor(person) {
@@ -42,6 +63,7 @@ export function kmBetween(a,b) {
   return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
 }
 export function routeName(route) {
+  if(regional(route))return route.fromRegion+' – '+route.toRegion;
   return cityFor(route.fromCity).name+' – '+cityFor(route.toCity).name;
 }
 
@@ -51,7 +73,7 @@ const labels = {
   Firenze:[-2,15], Roma:[-5,3], Napoli:[-6,5], Bari:[6,-3], Cagliari:[-5,4],
   Palermo:[-6,8], Catania:[5,5], Bologna:[6,5], Ancona:[6,0], Trento:[-5,0]
 };
-const escape = text => String(text).replace(/[&<>"]/g, c => ({
+export const escapeText = text => String(text).replace(/[&<>"]/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'
 })[c]);
 
@@ -121,34 +143,84 @@ function parcelPin(id){
     <use href="#packet" transform="translate(0 -20) rotate(-7) scale(1.3)"/>
   </g>`;
 }
+// Keep the parcel clear of town names printed on the base map.
+function clearOfLabels([px,py]) {
+  return stops.every(id=>{
+    const city=cityFor(id);
+    const [x,y]=project(city.lon,city.lat);
+    const [dx,dy]=labels[city.name];
+    const end=x+dx+Math.sign(dx)*city.name.length*4.6;
+    return Math.hypot(x-px,y-py)>11 &&
+      (Math.abs(py-(y+dy-3))>11 || px<Math.min(x,end)-8 || px>Math.max(x,end)+8);
+  });
+}
+// The direction of the bend keeps opposite traffic apart. Short hops need
+// extra clearance for the parcel. Same-area exchanges get their own loop.
+function thread([x,y],[u,v],wrapped,showParcel) {
+  const dx=u-x,dy=v-y,length=Math.hypot(dx,dy);
+  let d,parcel,arrow;
+  if(length<.1) {
+    d=`M${x} ${y}c-24 -26 24 -26 0 0`;
+    parcel=[x,y-19.5];
+    arrow=[x+6.6,y-9.5,105];
+  } else {
+    const bend=Math.max(24,length*(wrapped ? .27 : .18))/length;
+    const a=Math.max(12,Math.min(310,(x+u)/2-dy*bend));
+    const b=Math.max(12,Math.min(378,(y+v)/2+dx*bend));
+    d=`M${x} ${y}Q${a} ${b} ${u} ${v}`;
+    const position=(t,p,q,r)=>(1-t)**2*p+2*t*(1-t)*q+t*t*r;
+    const tangent=(t,p,q,r)=>(1-t)*(q-p)+t*(r-q);
+    const t=.69;
+    if(wrapped && showParcel && length>44) {
+      parcel=[.4,.51,.31,.23].map(f=>[position(f,x,a,u),position(f,y,b,v)]).find(clearOfLabels);
+    }
+    arrow=[position(t,x,a,u),position(t,y,b,v),Math.atan2(tangent(t,y,b,v),tangent(t,x,a,u))*180/Math.PI];
+  }
+  const anchor=(x,y)=>`<path class="anchor" d="M${x} ${y-3.5}l3.5 3.5 -3.5 3.5 -3.5 -3.5Z"/>`;
+  return `<path class="casing" d="${d}"/><path class="road" d="${d}"/>
+    ${wrapped?anchor(x,y)+anchor(u,v):''}
+    <path class="arrow" transform="translate(${arrow[0]} ${arrow[1]}) rotate(${arrow[2]})" d="M-4 -3.8 4 0 -4 3.8 -2.4 0Z"/>
+    ${wrapped && showParcel && parcel ? `<use href="#packet" class="post" transform="translate(${parcel[0]} ${parcel[1]}) rotate(-9) scale(.93)"/>`:''}
+    <path class="hit" d="${d}"/>`;
+}
+
 export function italyMap(routes,privateView=false,ownCity) {
   if(!outline) return '<p role="status" class="map-placeholder">Carta in caricamento…</p>';
   const towns=new Map((privateView?[]:stops).map(id=>[id,cityFor(id)]));
+  const showParcels=routes.filter(regional).length<=12;
   const arcs=routes.map((r,i)=>{
-    const from=cityFor(r.fromCity),to=cityFor(r.toCity);
-    if(!from || !to || r.illustrated || (!privateView && (!Number.isSafeInteger(r.count)||r.count<1)))return '';
-    towns.set(from.id,from);
-    towns.set(to.id,to);
-    const [x,y]=project(from.lon,from.lat), [u,v]=project(to.lon,to.lat);
-    if(from===to && privateView)return '';
-    const d=from===to ? `M${x-10} ${y}a10 10 0 1 0 20 0a10 10 0 1 0 -20 0` :
-      privateView ? `M${x} ${y}L${u} ${v}` :
-      `M${x} ${y} Q${(x+u)/2-(v-y)*.17} ${(y+v)/2+(u-x)*.17} ${u} ${v}`;
-    if(privateView)return `<path class="flight" d="${d}"/>`;
-    return `<g role="button" tabindex="0" aria-label="${escape(routeName(r))}, consegne ${r.count}"
-      data-trip="${i}" data-from="${from.id}" data-to="${to.id}" class="live">
-      <path class="road" d="${d}"/><path class="hit" d="${d}"/></g>`;
+    const wrapped=regional(r);
+    let start,end,stations='';
+    if(wrapped) {
+      if(privateView)return '';
+      start=project(...anchors.get(r.fromRegion));
+      end=project(...anchors.get(r.toRegion));
+    } else {
+      if(!r || r.fromRegion!==undefined || r.toRegion!==undefined || r.illustrated)return '';
+      const from=cityFor(r.fromCity),to=cityFor(r.toCity);
+      if(!from || !to || (!privateView && (!Number.isSafeInteger(r.count)||r.count<1)))return '';
+      towns.set(from.id,from);
+      towns.set(to.id,to);
+      start=project(from.lon,from.lat);
+      end=project(to.lon,to.lat);
+      if(privateView)return from===to?'':`<path class="flight" d="M${start}L${end}"/>`;
+      stations=` data-from="${from.id}" data-to="${to.id}"`;
+    }
+    const label=wrapped?'in viaggio':'ritiri';
+    return `<g role="button" tabindex="0" aria-label="${escapeText(routeName(r))}, ${label} ${r.count}"
+      data-trip="${i}"${stations} class="live ${wrapped?'transit':'delivered'}">
+      ${thread(start,end,wrapped,showParcels)}</g>`;
   }).join('');
   const dots=[...towns.values()].map((c,i)=>{
     const [x,y]=project(c.lon,c.lat);
     const [dx,dy]=labels[c.name] || [x>235?-5:5,3];
     if(privateView)return `<g transform="translate(${x} ${y})"><circle r="6" stroke="#191332" stroke-width="1.2" fill="${i?'#fb4120':'#163dbd'}"/><circle r="2" fill="white"/></g>`;
-    return `<g role="button" tabindex="0" aria-label="${escape(c.name)}" data-town="${c.id}" transform="translate(${x} ${y})">
+    return `<g role="button" tabindex="0" aria-label="${escapeText(c.name)}" data-town="${c.id}" transform="translate(${x} ${y})">
       <circle r="12" fill="transparent"/><circle class="station" r="3.1"/>
-      <text class="${labels[c.name]?'hub':'minor'}" x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${escape(c.name)}</text>
+      <text class="${labels[c.name]?'hub':'minor'}" x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${escapeText(c.name)}</text>
     </g>`;
   }).join('');
-  return `<svg viewBox="0 0 322 390" class="country" ${privateView?'aria-hidden="true"':'aria-label="Italia, consegne e comuni" role="group"'}>
+  return `<svg viewBox="0 0 322 390" class="country" ${privateView?'aria-hidden="true"':'aria-label="Italia, pacchi in viaggio, ritiri e comuni" role="group"'}>
     ${baseMap()}${arcs}${dots}${parcelPin(ownCity)}</svg>`;
 }
 
@@ -166,10 +238,12 @@ export function enablePan(area,show) {
     y+=shift(bounds.top+inset,bottom-inset,rect.top,rect.bottom);
     apply();
   }
-  function clearSelection() {
+  function clearSelection(returnTo) {
+    if(returnTo)lastFocus=returnTo;
     area.querySelectorAll('.chosen').forEach(item=>item.classList.remove('chosen'));
     area.querySelector('.traveller')?.remove();
   }
+
   function select(town,trip) {
     clearSelection();
     const chosen=town ? area.querySelector('[data-town="'+town+'"]') : area.querySelector('[data-trip="'+trip+'"]');
@@ -179,7 +253,7 @@ export function enablePan(area,show) {
       area.querySelectorAll('[data-from="'+town+'"],[data-to="'+town+'"]').forEach(line=>line.classList.add('chosen'));
     } else {
       const {from,to}=chosen.dataset;
-      area.querySelectorAll('[data-town="'+from+'"],[data-town="'+to+'"]').forEach(stop=>stop.classList.add('chosen'));
+      if(from && to)area.querySelectorAll('[data-town="'+from+'"],[data-town="'+to+'"]').forEach(stop=>stop.classList.add('chosen'));
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const d=chosen.querySelector('.road').getAttribute('d');
         const svg=chosen.ownerSVGElement;
@@ -254,12 +328,17 @@ export function enablePan(area,show) {
   };
   area.onpointerup=e=>{
     if(!dragged && pointers.has(e.pointerId)){
-      if(origin.target.closest('[data-town],[data-trip]'))show(origin.target);
+      // A neighbouring route's invisible finger target must not intercept
+      // taps directly on the ink, especially where routes run side by side.
+      const ink=document.elementsFromPoint(origin.clientX,origin.clientY).find(el=>
+        area.contains(el) && el.matches('.station,[data-town] text,.live :is(.post,.arrow,.anchor,.road,.casing)'));
+      const target=ink || origin.target;
+      if(target.closest('[data-town],[data-trip]'))show(target);
       else if(!detail.hidden)detail.hidden=true;
     }
     pointers.delete(e.pointerId);
   };
   area.onpointercancel=e=>pointers.delete(e.pointerId);
   area.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY);};
-  return {zoom,apply,select,reset(){x=y=0;z=1;apply();}};
+  return {zoom,apply,select,clearSelection,reset(){x=y=0;z=1;apply();}};
 }

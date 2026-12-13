@@ -1,0 +1,31 @@
+.sheet-inner>.brand,.top .brand{display:flex;width:min(46vw,185px);min-height:44px;align-items:center;margin-right:auto;border:0;padding:0}
+.sheet-inner>.brand{margin:-8px 0 17px}
+.brand svg{display:block;width:100%;height:auto}
+.sheet-inner:has(.library)>.brand{margin-bottom:5px}
+.sent-copy .postmark{display:flex;align-items:center;gap:12px;color:#1439be;font-weight:680;line-height:1.15;font-size:19px;letter-spacing:-.03em}
+.signature{overflow-wrap:anywhere;margin:12px 0 0;font-size:16px}
+.until-open,.correspondence>p{color:var(--muted);font-size:14px;line-height:1.4;margin:8px 0 16px}
+.sent-copy .mounted{margin-top:22px}
+.invitation>svg{display:block;width:130px;margin:12px auto 24px;transform:rotate(-5deg)}
+.invitation{text-align:center}
+.invitation p{line-height:1.45;max-width:380px;margin:15px auto}
+.invitation p+p{font-size:14px;color:var(--muted)}
+.invitation .whatsapp{display:inline-flex;justify-content:center;align-items:center;margin:10px auto 6px;background:#00664c;color:white;text-decoration:none}
+.invitation .quiet:last-child{margin-right:0}
+.correspondence{margin:18px 0;border-block:1.5px dashed #173ac7}
+.correspondence summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;line-height:1.25;color:#1639b8;font-weight:680;letter-spacing:-.02em}
+.correspondence summary::-webkit-details-marker{display:none}
+.correspondence summary svg{width:55px;flex-shrink:0}
+.correspondence summary:after{content:'+';font-size:24px;margin-left:auto}
+.correspondence[open] summary:after{content:'−'}
+.correspondence .letters{max-height:min(350px,38dvh);overflow:auto;overscroll-behavior:contain}
+.letters:empty,.correspondence .reading:empty{display:none}
+.letters p{background:#ffdf72;color:#251924;max-width:87%;width:fit-content;padding:9px 16px 13px;border-radius:4px 19px 13px 15px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.35;margin:0 0 10px}
+.letters b{display:block;font-size:12px;margin-bottom:3px}
+.letters .mine{margin-left:auto;background:#203db7;color:white;border-radius:18px 3px 17px 14px}
+.correspondence form{display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:stretch;margin:12px 0}
+.correspondence label,.correspondence .error{grid-column:1/-1;font-size:14px;margin:0}
+.correspondence label{font-weight:650}
+.correspondence textarea{resize:vertical;min-width:0;background:#fff;border:1px solid #827d76;padding:8px 10px;color:inherit;border-radius:5px;font-size:16px}
+.correspondence .primary{min-height:44px;padding:5px 15px}
+@media(min-width:700px){.sheet-inner>.brand{margin-bottom:21px}}

@@ -1,0 +1,60 @@
+/* Postal threads. Blue stitches link regional anchors until a parcel is
+   opened. Solid vermilion links public towns on completed routes. */
+.world{--wrapped:#123bc4;--opened:#c92213}
+.world .live,.world .opened{--thread:var(--opened)}
+.world .transit,.world .wrapped{--thread:var(--wrapped)}
+.world .country .live .road,.world .country .live:is(.chosen,:focus-visible) .road{
+  stroke:var(--thread);stroke-width:calc(2.5px * var(--route-weight));
+}
+.world .country .transit .road{stroke-dasharray:3.4 4.1}
+.world .live .casing{
+  fill:none;stroke:#fffef7;stroke-width:calc(4.8px * var(--route-weight));stroke-linecap:round;
+}
+.world .live .arrow{stroke:#fffef7;stroke-width:2px;stroke-linejoin:round;paint-order:stroke;fill:var(--thread)}
+.world .live .anchor{stroke:var(--thread);stroke-linejoin:round;stroke-width:1.75;fill:#fffef7}
+.world .country [data-town].chosen .minor{display:block}
+.world .country .live:is(.chosen,:focus-visible) .road{stroke-width:calc(3.6px * var(--route-weight))}
+.world .country .live:is(.chosen,:focus-visible) .casing{stroke-width:calc(6px * var(--route-weight))}
+.country:has(.live:is(.chosen,:focus-visible)) .live:not(.chosen,:focus-visible){opacity:.25}
+.world .country .hit{stroke-width:calc(17px * var(--route-weight))}
+@media(prefers-reduced-motion:no-preference){
+ .world .live{transition:opacity .2s}
+ .world .transit.chosen .road{animation:stitch 2s linear 2}
+ .world .transit.chosen .post{opacity:0;animation:restamp .2s 1.25s forwards}
+ @keyframes stitch{to{stroke-dashoffset:-45}}
+ @keyframes restamp{to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.world .detail{animation:none}}
+
+.world .dispatch-note{
+  pointer-events:auto;text-align:left;padding-right:36px;border-color:#1b2474;
+  box-shadow:2px 3px #2541c6;max-width:min(65%,315px);
+}
+.world .dispatch-note span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.world .dispatch-note::after,.world .all-trips::after{
+  content:"";width:8px;height:8px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);
+}
+.world .dispatch-note::after{position:absolute;right:15px;top:calc(50% - 5px)}
+.world .legend{border-color:#171327}
+.world .legend button.all-trips{
+  gap:clamp(10px,4vw,36px);min-height:46px;color:var(--pine);font-size:clamp(12px,3.55vw,15px);
+}
+.world .legend button.all-trips::before{display:none}
+.world .legend .all-trips::after{transform:translateY(2px) rotate(-45deg)}
+.world .all-trips span:not(.sr),.world .detail :is(.opened,.wrapped){
+  display:flex;align-items:center;gap:6px;color:var(--thread);font-weight:680;
+}
+.world .all-trips span:not(.sr)::before,.world .detail :is(.opened,.wrapped)::before{
+  content:"";display:inline-block;width:clamp(16px,5vw,25px);border-top:3px solid;
+}
+.world .all-trips .wrapped:not(.sr)::before,.world .detail .wrapped::before{border-top-style:dashed}
+.world .detail{
+  background:var(--paper);border:1px solid var(--pine);border-bottom:0;border-radius:20px 20px 0 0;
+  max-height:42%;overscroll-behavior:contain;color:var(--pine);
+}
+.world .detail h2{line-height:1.1;font-size:clamp(26px,8.5vw,42px)}
+.world .detail p{margin-top:8px;font-size:14px;color:var(--muted)}
+.world .detail .line{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.world .detail .line span{white-space:nowrap;font-size:12px}
+@media (max-width:380px){.world .detail .line span::before{display:none}}
+@media (max-height:430px){.world .detail{max-height:53%}.world .atlas-title{font-size:28px}}
